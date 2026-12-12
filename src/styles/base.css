@@ -1,0 +1,55 @@
+/* Reset, type, and the shared components: buttons, fields, labels, toast, cursor. */
+*, *::before, *::after { box-sizing: inherit; }
+html, body { height: 100%; margin: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--ink); color: var(--text); font: 400 1rem/1.5 var(--f-body); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: hidden; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+a { color: inherit; }
+h1, h2, h3, p { margin: 0; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
+::selection { background: var(--signal); color: var(--ink); }
+small { color: var(--mute); }
+
+/* wordmark */
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; }
+.brand .mark { color: var(--signal); flex: none; }
+.brand .wm { font: 900 1.55rem/1 var(--f-display); letter-spacing: .03em; text-transform: uppercase; }
+.brand .wm i { font-style: normal; color: var(--signal); }
+
+/* mono label */
+.k { font: 500 .68rem/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+.k.sig { color: var(--signal); }
+
+/* buttons: squared signage, a fill that slides in on hover */
+.btn { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 12px; height: 54px; padding: 0 28px; border-radius: var(--r); background: var(--signal); color: var(--ink); font: 700 .86rem/1 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; transition: color .35s var(--ease); }
+.btn::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--paper); translate: 0 101%; transition: translate .45s var(--ease); }
+.btn:hover::before, .btn:focus-visible::before { translate: 0 0; }
+.btn:active { scale: .985; }
+.btn .ico { display: inline-grid; transition: translate .35s var(--ease); }
+.btn:hover .ico { translate: 3px -3px; }
+.btn.sm { height: 38px; padding: 0 16px; font-size: .72rem; }
+.btn.block { width: 100%; }
+.btn.ink { background: var(--ink); color: var(--paper); } .btn.ink::before { background: var(--paper); } .btn.ink:hover { color: var(--ink); }
+.btn.paper { background: var(--paper); } .btn.paper::before { background: var(--signal); }
+.btn[disabled] { opacity: .4; cursor: not-allowed; } .btn[disabled]::before { display: none; }
+.ghost { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 44px; padding: 0 20px; border-radius: var(--r); border: 1px solid var(--line-2); color: var(--text); font: 500 .74rem/1 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; transition: background .25s, border-color .25s, color .25s; }
+.ghost:hover { background: var(--paper); border-color: var(--paper); color: var(--ink); }
+.ghost.sm { height: 34px; padding: 0 14px; font-size: .68rem; }
+.ghost.danger { border-color: rgba(255, 68, 23, .5); color: var(--signal); } .ghost.danger:hover { background: var(--signal); border-color: var(--signal); color: var(--ink); }
+.link { color: var(--mute); text-decoration: underline; text-underline-offset: 4px; font-size: .88rem; } .link:hover { color: var(--text); }
+
+/* fields on dark; the paper variant lives in auth.css */
+input, textarea { width: 100%; height: 50px; padding: 0 14px; border-radius: var(--r); border: 1px solid var(--line-2); background: var(--ink-2); color: var(--text); outline: none; resize: none; transition: border-color .2s, background .2s; }
+textarea { height: auto; padding: 12px 14px; line-height: 1.45; }
+input::placeholder, textarea::placeholder { color: var(--dim); }
+input:focus, textarea:focus { border-color: var(--signal); background: var(--ink-3); }
+.ferr { font-size: .86rem; color: var(--signal); }
+.empty { color: var(--mute); padding: 20px 0; display: grid; gap: 14px; justify-items: start; }
+
+/* toast */
+#toast { position: fixed; z-index: 90; left: 50%; bottom: calc(112px + var(--safe-b)); translate: -50% 16px; opacity: 0; max-width: min(92vw, 520px); padding: 14px 20px 14px 18px; border-radius: var(--r); background: var(--paper); color: var(--ink); border-left: 5px solid var(--signal); font: 500 .94rem/1.35 var(--f-body); box-shadow: 0 20px 60px rgba(0, 0, 0, .55); pointer-events: none; transition: opacity .3s, translate .45s var(--ease); }
+#toast.on { opacity: 1; translate: -50% 0; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; } }
