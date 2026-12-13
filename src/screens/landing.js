@@ -25,7 +25,7 @@ const FEATS = [
 
 const pill = (kind, label, m) => `<button class="pill ${kind}" type="button" data-m="${m}"><span>${label}</span><i class="pi">${svg('out', 16, 2.2)}</i></button>`;
 
-export function renderLanding({ submit }) {
+export function renderLanding({ submit, forgot, reset, resetToken }) {
   document.title = 'SafeCali | One signal. The whole city hears.';
   const page = el('div', { class: 'lp' });
   const chips = KINDS.map(([k, i]) => `<span class="it">${svg(i, 18, 1.8)}${k}</span>`).join('');
@@ -93,11 +93,12 @@ export function renderLanding({ submit }) {
       </footer>
     </div>`;
 
-  const auth = createAuth({ submit });
+  const auth = createAuth({ submit, forgot, reset, resetToken });
   page.append(auth.node);
   page.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', () => auth.open(b.dataset.m)));
 
   $('#app').replaceChildren(page);
   scrollTo(0, 0);
   reveal(page); marquee(page.querySelector('[data-track]'));
+  if (resetToken) auth.open('reset'); // arrived from the link in the reset email
 }

@@ -88,6 +88,9 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
 | Variable | Required | Purpose |
 |---|---|---|
 | `DATABASE_URL` | yes | Neon Postgres connection string |
+| `RESEND_API_KEY` | no | Resend API key. Enables the welcome email and "Forgot password". Without it no email is sent and reset is disabled |
+| `MAIL_FROM` | no | Sender, e.g. `SafeCali <hello@yourdomain.com>`. Needs a domain verified in Resend (the default `onboarding@resend.dev` only delivers to your own Resend email) |
+| `APP_URL` | no | Public site URL used in email links (falls back to the request host) |
 | `MOD_PASSWORD` | no | Password for `/moderator.html`. Without it the moderator page is disabled |
 | `AUTH_SECRET` | yes | Long random string used to sign login tokens |
 | `VITE_MAP_STYLE` | no | Override the basemap style URL (any MapLibre style JSON) |
@@ -134,7 +137,8 @@ All routes live under `/api/`. Everything except `register` and `login` requires
 
 | Route | Method | Purpose |
 |---|---|---|
-| `register`, `login` | POST | Create account / sign in (username or email) |
+| `register`, `login` | POST | Create account (email required, welcome email sent) / sign in (username or email) |
+| `forgot`, `reset` | POST | Email a one-time reset link (valid 1 hour) / set a new password with it |
 | `me` | GET | Current user |
 | `users?q=` | GET | Username prefix search |
 | `friends` | GET | Friends, incoming and outgoing requests |

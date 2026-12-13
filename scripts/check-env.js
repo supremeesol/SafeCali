@@ -12,4 +12,5 @@ for (const [k, hint] of need) {
   console.log((ok ? 'OK      ' : 'MISSING ') + k + (ok ? '' : '  -> ' + hint));
 }
 console.log(process.env.MOD_PASSWORD ? 'OK      MOD_PASSWORD (moderator page /moderator.html)' : 'OPTIONAL MOD_PASSWORD  -> set it to enable the moderator page (/moderator.html) that gives alerts the Official badge');
+console.log(process.env.RESEND_API_KEY ? 'OK      RESEND_API_KEY (welcome + password reset emails)' : 'OPTIONAL RESEND_API_KEY  -> https://resend.com/api-keys ; without it no emails are sent and "Forgot password" is disabled');
 process.exit(bad ? 1 : 0);

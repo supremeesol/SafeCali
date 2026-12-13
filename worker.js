@@ -15,7 +15,7 @@ async function api(request) {
 
 export default {
   async fetch(request, env) {
-    for (const k of ['DATABASE_URL', 'AUTH_SECRET', 'MOD_PASSWORD']) if (env[k]) process.env[k] = env[k];
+    for (const k of ['DATABASE_URL', 'AUTH_SECRET', 'MOD_PASSWORD', 'RESEND_API_KEY', 'MAIL_FROM', 'APP_URL']) if (env[k]) process.env[k] = env[k];
     return new URL(request.url).pathname.startsWith('/api/') ? api(request) : env.ASSETS.fetch(request);
   }
 };

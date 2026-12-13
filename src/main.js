@@ -40,7 +40,14 @@ async function api(path, method = 'GET', body) {
 initAvatars(api);
 
 /* auth: the landing page owns the log in / join overlay */
-const renderAuth = () => renderLanding({ submit: async (mode, username, password, email) => {
+/* The reset email links to /?reset=TOKEN. Read it once, then remove it from the address bar so it does not linger in history or referrers. */
+let RESET = null;
+try { const u = new URL(location.href); RESET = u.searchParams.get('reset'); if (RESET) { u.searchParams.delete('reset'); history.replaceState(null, '', u.pathname + u.search + u.hash); } } catch {}
+const renderAuth = () => renderLanding({
+  resetToken: RESET,
+  forgot: email => api('forgot', 'POST', { email }),
+  reset: async (token, password) => { const d = await api('reset', 'POST', { token, password }); RESET = null; S.token = d.token; try { localStorage.setItem('safecali_token', d.token); } catch {} document.body.style.overflow = ''; toast('Password updated. You are logged in.'); return boot(); },
+  submit: async (mode, username, password, email) => {
   S.locP = requestLocation(); // runs inside the tap, so the browser shows its location prompt right after log in / sign up
   const d = await api(mode, 'POST', mode === 'register' ? { username, password, email } : { username, password });
   S.token = d.token; try { localStorage.setItem('safecali_token', d.token); } catch {}

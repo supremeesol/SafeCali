@@ -1,5 +1,6 @@
 const { neon } = require('@neondatabase/serverless');
 const crypto = require('crypto');
+const { sendMail, welcomeEmail, resetEmail, changedEmail } = require('./_mail.js');
 
 /* Env is read lazily so the same file runs on Vercel (env at load) and Cloudflare Workers (env arrives per request). */
 let db;
@@ -37,12 +38,14 @@ const init = () => (ready ||= (async () => {
   await sql`alter table alerts add column if not exists official boolean not null default false`;
   await sql`create table if not exists alert_votes(alert_id int not null references alerts(id) on delete cascade, user_id int not null references users(id) on delete cascade, vote text not null, created_at timestamptz not null default now(), primary key(alert_id, user_id))`;
   await sql`create table if not exists safe_checks(alert_id int not null references alerts(id) on delete cascade, user_id int not null references users(id) on delete cascade, created_at timestamptz not null default now(), primary key(alert_id, user_id))`;
+  await sql`create table if not exists password_resets(id serial primary key, user_id int not null references users(id) on delete cascade, token_hash text not null unique, expires_at timestamptz not null, used_at timestamptz, created_at timestamptz not null default now())`;
   await sql`create table if not exists mod_tries(id serial primary key, ip text not null, at timestamptz not null default now())`;
   await sql`create table if not exists media(id serial primary key, owner int not null, mime text not null, data text not null, created_at timestamptz not null default now())`;
 })().catch(e => { ready = null; throw e; }));
 
 const hash = pw => { const s = crypto.randomBytes(16).toString('hex'); return s + ':' + crypto.scryptSync(pw, s, 64).toString('hex'); };
 const check = (pw, st) => { const [s, h] = st.split(':'); return crypto.timingSafeEqual(Buffer.from(h, 'hex'), crypto.scryptSync(pw, s, 64)); };
+const sha = v => crypto.createHash('sha256').update(String(v)).digest('hex');
 const mac = b => crypto.createHmac('sha256', secret()).update(b).digest('base64url');
 const sign = p => { const b = Buffer.from(JSON.stringify(p)).toString('base64url'); return b + '.' + mac(b); };
 const verify = t => {
@@ -63,6 +66,7 @@ module.exports = async (req, res) => {
     const q = url.searchParams, m = req.method;
     const b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
     const str = (v, n) => String(v ?? '').trim().slice(0, n);
+    const appUrl = () => (process.env.APP_URL || `${/^(localhost|127\.)/.test(req.headers.host || '') ? 'http' : 'https'}://${req.headers.host}`).replace(/\/$/, '');
 
     if (m === 'POST' && (route === 'register' || route === 'login')) {
       const u = str(b.username, 254).toLowerCase(), pw = String(b.password || '');
@@ -77,12 +81,41 @@ module.exports = async (req, res) => {
           const mailTaken = (await sql`select 1 from users where lower(email)=${email}`).length > 0;
           return send(409, { error: mailTaken ? 'That email is already registered' : 'That username is taken' });
         }
+        // Welcome email. A mail failure must never block sign-up.
+        try { await sendMail({ to: email, ...welcomeEmail({ username: u, url: appUrl() }) }); } catch (e) { console.error('[mail] welcome failed', e.message); }
         return send(200, { token: sign({ id: r[0].id, exp: Date.now() + 30 * 864e5 }) });
       }
       // log in with either the username or the email
       const r = u.includes('@') ? await sql`select id, pass from users where lower(email)=${u}` : await sql`select id, pass from users where username=${u}`;
       if (!r.length || !check(pw, r[0].pass)) return send(401, { error: 'Wrong username or password' });
       return send(200, { token: sign({ id: r[0].id, exp: Date.now() + 30 * 864e5 }) });
+    }
+
+    /* Forgot password: always answers the same way, so nobody can use it to find out which emails have accounts. */
+    if (m === 'POST' && route === 'forgot') {
+      const email = str(b.email, 254).toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return send(400, { error: 'Enter a valid email address' });
+      if (!process.env.RESEND_API_KEY) return send(400, { error: 'Password reset email is not set up on this server.' });
+      const u = await sql`select id, username from users where lower(email)=${email}`;
+      if (u.length && (await sql`select count(*)::int as n from password_resets where user_id=${u[0].id} and created_at > now() - interval '1 hour'`)[0].n < 3) {
+        const raw = crypto.randomBytes(32).toString('base64url');
+        await sql`insert into password_resets(user_id, token_hash, expires_at) values(${u[0].id}, ${sha(raw)}, now() + interval '1 hour')`;
+        try { await sendMail({ to: email, ...resetEmail({ username: u[0].username, url: `${appUrl()}/?reset=${raw}` }) }); } catch (e) { console.error('[mail] reset failed', e.message); }
+      }
+      return send(200, { ok: 1 });
+    }
+    /* Reset password: the link works once (the update below claims it atomically) and expires after an hour. */
+    if (m === 'POST' && route === 'reset') {
+      const pw = String(b.password || '');
+      if (pw.length < 6 || pw.length > 100) return send(400, { error: 'Password must be at least 6 characters' });
+      const c = await sql`update password_resets set used_at=now() where token_hash=${sha(b.token || '')} and used_at is null and expires_at > now() returning user_id`;
+      if (!c.length) return send(400, { error: 'This reset link is invalid or has expired. Request a new one.' });
+      const uid = c[0].user_id;
+      await sql`update users set pass=${hash(pw)} where id=${uid}`;
+      await sql`update password_resets set used_at=now() where user_id=${uid} and used_at is null`;
+      const u = (await sql`select username, email from users where id=${uid}`)[0];
+      if (u && u.email) { try { await sendMail({ to: u.email, ...changedEmail({ username: u.username, url: appUrl() }) }); } catch (e) { console.error('[mail] changed failed', e.message); } }
+      return send(200, { token: sign({ id: uid, exp: Date.now() + 30 * 864e5 }) });
     }
 
     /* Moderator login: one shared password in MOD_PASSWORD. Attempts are counted per IP so it cannot be guessed quickly. */
