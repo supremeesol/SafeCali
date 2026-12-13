@@ -9,11 +9,12 @@ import { locationPopup } from '../lib/popup.js';
 import { avatarEl, squareJpeg } from '../lib/avatar.js';
 import { geocode } from '../lib/geo.js';
 import { emergencyNumbers } from '../lib/emergency.js';
+import { KINDS, STATUS, RADIUS_KM, CONFIRM_AT, kindName, kindIcon, headline, reported, isLive, sourceLine, pinLine, shareUrl } from '../lib/alerts.js';
+import { guideNode } from '../lib/guidance.js';
+import { rainRisk } from '../lib/rain.js';
 
 const CALABAR = { lat: 4.9517, lng: 8.322 };
 const NOTE_MAX = 140; // server limit (str(b.note, 140))
-const KINDS = [['fire', 'Fire'], ['accident', 'Accident'], ['medical', 'Medical'], ['robbery', 'Robbery'], ['assault', 'Assault'], ['flood', 'Flood'], ['unsafe', 'Feel unsafe'], ['emergency', 'Other']];
-const KIND_NAME = Object.fromEntries(KINDS);
 
 /* Open-Meteo WMO codes -> [icon, label] */
 const wxInfo = (c, day) => c === 0 ? [day ? 'sun' : 'moon', day ? 'Sunny' : 'Clear'] : c <= 2 ? [day ? 'cloudsun' : 'cloudmoon', 'Partly cloudy'] : c === 3 ? ['cloud', 'Overcast']
@@ -21,19 +22,15 @@ const wxInfo = (c, day) => c === 0 ? [day ? 'sun' : 'moon', day ? 'Sunny' : 'Cle
 const SCALE_STEPS = [10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000];
 
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-const kindName = k => KIND_NAME[k] || 'Other';
-const headline = k => k === 'unsafe' ? 'Someone feels unsafe' : k === 'emergency' ? 'Emergency' : kindName(k);
 const place = a => a && a.street ? `${a.street}, ${a.city || 'Calabar'}` : null;
-const reported = k => k === 'unsafe' ? 'Someone feels unsafe' : k === 'emergency' ? 'Emergency reported' : `${kindName(k)} reported`;
 const coords = a => `${Math.abs(+a.lat).toFixed(5)}\u00B0${+a.lat >= 0 ? 'N' : 'S'}, ${Math.abs(+a.lng).toFixed(5)}\u00B0${+a.lng >= 0 ? 'E' : 'W'}`;
-const byLine = a => a.mine ? 'Reported by you' : a.author ? `Reported by @${a.author}` : 'Reported by a SafeCali member';
 const placeOf = g => g ? [g.street, g.area, g.city].filter((v, i, r) => v && r.indexOf(v) === i).join(', ') : '';
 const incomingTitle = (k, street) => street ? `${headline(k)} on ${street}` : headline(k);
 const callBtn = (cls = 'ghost') => html('span', 'wd-callwrap', `<a class="${cls} wd-call" href="tel:112">${svg('phone', 16, 2)}<span>Call 112</span></a>`).firstElementChild;
 
 export function createWorld(ctx) {
   const { S, api } = ctx;
-  const st = { viewed: null, kind: null, note: '', photos: [], pin: null, panel: null, focus: null, sending: false, min: false, minMine: false };
+  const st = { viewed: null, kind: null, note: '', photos: [], pin: null, panel: null, focus: null, sending: false, min: false, minMine: false, liveFn: null, mineId: null };
   const dismissed = new Set(), carded = new Set();
   const marks = {}, fmarks = {};
   let map = null, ML = null, destroyed = false, me = null, userMoved = false, firstAlerts = true;
@@ -57,10 +54,13 @@ export function createWorld(ctx) {
       </button>
       <button type="button" class="cell wd-wx" data-wx aria-haspopup="dialog" aria-expanded="false" aria-label="Weather this week"><span class="wd-wxi" data-wx-i>${svg('cloudsun', 20)}</span><span class="wd-wxt"><b data-wx-t>--\u00B0</b><small data-wx-d>Weather</small></span></button>
       <div class="cell wd-live"><span class="k">Friends</span><b data-live>None live</b></div>
-      <div class="cell wd-safety" data-status><span class="k">Status</span><b><i class="d"></i><span data-safe>All clear</span></b></div>
+      <div class="cell wd-safety" data-status><span class="k">Status</span><b><i class="d"></i><span data-safe>No active alerts nearby</span></b></div>
       <button class="wd-me" type="button" data-me aria-haspopup="true" aria-expanded="false" aria-label="Account menu"></button>
     </header>
-    <div class="wd-banner" data-banner hidden></div>
+    <div class="wd-notices" data-notices>
+      <div class="wd-rain" data-rain hidden></div>
+      <div class="wd-banner" data-banner hidden></div>
+    </div>
     <section class="wd-card wd-incoming" data-incoming hidden role="dialog" aria-label="Nearby alert"></section>
     <section class="wd-card wd-mine" data-mine hidden></section>
     <div class="wd-scrim" data-scrim hidden></div>
@@ -75,7 +75,7 @@ export function createWorld(ctx) {
     <div class="wd-menu" data-menu hidden></div>
     <section class="wd-menu wd-wxp" data-wxp hidden role="dialog" aria-label="Weather this week"></section>`;
   const q = s => node.querySelector(s);
-  const mapIn = q('.wd-mapin'), panel = q('[data-panel]'), banner = q('[data-banner]'), incoming = q('[data-incoming]'), mineCard = q('[data-mine]'), menu = q('[data-menu]'), meBtn = q('[data-me]');
+  const mapIn = q('.wd-mapin'), panel = q('[data-panel]'), banner = q('[data-banner]'), notices = q('[data-notices]'), rainEl = q('[data-rain]'), incoming = q('[data-incoming]'), mineCard = q('[data-mine]'), menu = q('[data-menu]'), meBtn = q('[data-me]');
   const drawMeBtn = () => meBtn.replaceChildren(avatarEl(S.me));
   drawMeBtn();
 
@@ -121,14 +121,23 @@ export function createWorld(ctx) {
 
   const visibleAlerts = () => (S.alerts || []).filter(a => a.mine || S.alertsOn);
 
+  /* Incident pins: kind icon, confirmation count, and a label with type, time and confirmations. */
+  const pinEl = a => el('button', { class: 'wd-pin', type: 'button', onclick: ev => { ev.stopPropagation(); const x = byId(a.id) || a; x.mine && isLive(x) ? showMine(x) : openIncoming(x); } });
+  const paintPin = (e, a) => {
+    e.className = `wd-pin st-${a.status}${a.mine ? ' mine' : ''}${a.official ? ' off' : ''}`;
+    e.style.zIndex = isLive(a) ? 2 : 1;
+    const line = `${headline(a.kind)}, ${pinLine(a)}`;
+    e.title = line; e.setAttribute('aria-label', line + '. Tap for details.');
+    const badge = a.status === 'resolved' ? `<i class="pin-n ok">${svg('check', 11, 3)}</i>` : a.confirms ? `<i class="pin-n">${a.confirms}</i>` : '';
+    e.innerHTML = `<span class="pin-ic">${svg(kindIcon(a.kind), 22, 2)}</span>${badge}<span class="pin-l"><b>${headline(a.kind)}</b><small>${pinLine(a)}</small></span>`;
+  };
   function drawAlertMarks() {
     if (!map) return;
     const list = visibleAlerts(), ids = new Set(list.map(a => a.id));
     Object.keys(marks).forEach(k => { if (!ids.has(+k)) { marks[k].remove(); delete marks[k]; } });
     list.forEach(a => {
-      if (marks[a.id]) return;
-      const e = el('button', { class: 'wd-alert', type: 'button', title: headline(a.kind), 'aria-label': headline(a.kind) + ' alert', onclick: ev => { ev.stopPropagation(); a.mine ? showMine(a) : openIncoming(a); } }, '!');
-      marks[a.id] = putMarker(e, { lat: +a.lat, lng: +a.lng }, { anchor: 'bottom', offset: [0, -4] });
+      if (!marks[a.id]) marks[a.id] = putMarker(pinEl(a), { lat: +a.lat, lng: +a.lng });
+      paintPin(marks[a.id].getElement(), a);
     });
   }
 
@@ -191,7 +200,7 @@ export function createWorld(ctx) {
     const p = meNow() || CALABAR, key = p.lat.toFixed(1) + ',' + p.lng.toFixed(1);
     if (!force && key === wxKey && Date.now() - wxAt < 6e5) return;
     try {
-      const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.lat.toFixed(3)}&longitude=${p.lng.toFixed(3)}&current=temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=7&timezone=auto`);
+      const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.lat.toFixed(3)}&longitude=${p.lng.toFixed(3)}&current=temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&hourly=precipitation,precipitation_probability&forecast_days=7&timezone=auto`);
       if (!r.ok) throw new Error('wx ' + r.status);
       const j = await r.json(), c = j.current; if (destroyed || !c) return;
       wxKey = key; wxAt = Date.now(); wxData = j;
@@ -199,7 +208,28 @@ export function createWorld(ctx) {
       q('[data-wx-i]').innerHTML = svg(icon, 20); q('[data-wx]').dataset.k = icon;
       q('[data-wx-t]').textContent = Math.round(c.temperature_2m) + '\u00B0C'; q('[data-wx-d]').textContent = label;
       if (!wxp.hidden) drawWx();
+      drawRain();
     } catch { /* keep the placeholder; try again on the next tick */ }
+  }
+
+  /* ---------- rain-risk warning (flood and landslide) ---------- */
+  let rainNow = null;
+  const rainKey = r => `${r.level}|${r.when}|${wxData && wxData.current ? wxData.current.time.slice(0, 10) : ''}`;
+  const rainDismissed = r => { try { return sessionStorage.getItem('safecali_rain') === rainKey(r); } catch { return false; } };
+  function syncNotices() { requestAnimationFrame(() => { if (!destroyed) node.style.setProperty('--notice-h', notices.offsetHeight + 'px'); }); }
+  function drawRain() {
+    const r = rainNow = wxData ? rainRisk(wxData) : null, show = !!r && !rainDismissed(r);
+    rainEl.hidden = !show;
+    if (!show) { rainEl.replaceChildren(); syncNotices(); return; }
+    rainEl.className = 'wd-rain ' + r.level;
+    rainEl.replaceChildren(
+      html('span', 'wd-ri', svg(r.level === 'high' ? 'storm' : 'rain', 22, 2)),
+      el('button', { class: 'wd-rt', type: 'button', onclick: () => togglePanel('rain') },
+        el('b', {}, r.level === 'high' ? 'Very heavy rain expected' : 'Heavy rain expected'),
+        el('span', {}, `${cap(r.when)}. Flood and landslide risk is higher. This is a forecast, not a confirmed event.`),
+        el('em', {}, 'What to do')),
+      el('button', { class: 'wd-bx', type: 'button', 'aria-label': 'Dismiss rain warning', onclick: () => { try { sessionStorage.setItem('safecali_rain', rainKey(r)); } catch {} drawRain(); } }, html('span', '', svg('close', 16, 2.2))));
+    syncNotices();
   }
 
   /* week view: tap the weather chip */
@@ -227,75 +257,176 @@ export function createWorld(ctx) {
   }
 
   function syncHud() {
-    const others = S.alertsOn ? (S.alerts || []).filter(a => !a.mine) : [], warn = others.length > 0;
-    q('[data-safe]').textContent = warn ? `${others.length} active` : 'All clear';
-    q('[data-status]').classList.toggle('warn', warn);
-    const n = (S.friends || []).filter(f => f.lat != null && f.loc_at && Date.now() - new Date(f.loc_at) < 12e4).length;
-    q('[data-live]').textContent = n ? `${n} live` : 'None live';
-    q('.wd-live').classList.toggle('on', n > 0);
+    const all = visibleAlerts(), live = all.filter(isLive), n = live.length, others = live.filter(a => !a.mine);
+    // Wording rule: never promise safety. "All clear" appears only after an incident was marked Resolved.
+    const txt = n ? (n === 1 ? '1 active alert nearby' : `${n} active alerts nearby`)
+      : !S.alertsOn ? 'Alerts are off'
+      : !meNow() ? 'Location needed'
+      : all.length ? 'All clear' : 'No active alerts nearby';
+    q('[data-safe]').textContent = txt;
+    q('[data-status]').title = txt === 'All clear' ? 'The last incident nearby was marked Resolved.' : n ? '' : 'Nobody has reported anything within ' + RADIUS_KM + ' km. That does not mean it is safe.';
+    q('[data-status]').classList.toggle('warn', n > 0);
+    const f = (S.friends || []).filter(f => f.lat != null && f.loc_at && Date.now() - new Date(f.loc_at) < 12e4).length;
+    q('[data-live]').textContent = f ? `${f} live` : 'None live';
+    q('.wd-live').classList.toggle('on', f > 0);
     const unread = (S.friends || []).reduce((s, f) => s + (f.unread || 0), 0);
     const setBadge = (k, v) => { const b = q(`[data-badge="${k}"]`); if (b) { b.hidden = !v; b.textContent = v > 9 ? '9+' : v; } };
     setBadge('signals', others.length); setBadge('chats', unread + (S.incoming || []).length);
   }
 
   function drawBanner() {
-    const others = S.alertsOn ? (S.alerts || []).filter(a => !a.mine) : [], a = others.find(x => !dismissed.has(x.id));
+    const others = S.alertsOn ? visibleAlerts().filter(a => !a.mine && isLive(a)) : [], a = others.find(x => !dismissed.has(x.id));
     banner.hidden = !a; node.classList.toggle('has-banner', !!a);
-    if (!a) return;
+    if (!a) { syncNotices(); return; }
     const more = others.length > 1 ? ` \u00B7 +${others.length - 1} more` : '';
-    const sub = el('span', {}, `${a.km == null ? '' : Number(a.km).toFixed(1) + ' km from you \u00B7 '}${cap(ago(a.created_at))}${more}`);
+    const sub = el('span', {}, `${STATUS[a.status]} \u00B7 ${a.km == null ? '' : Number(a.km).toFixed(1) + ' km \u00B7 '}${cap(ago(a.created_at))}${more}`);
     banner.replaceChildren(
       html('span', 'wd-bi', svg('alert', 22, 2)),
       el('button', { class: 'wd-bt', type: 'button', onclick: () => openIncoming(a) }, el('b', {}, reported(a.kind)), sub),
       html('span', 'wd-go', svg('out', 18, 2.2)),
       el('button', { class: 'wd-bx', type: 'button', 'aria-label': 'Dismiss banner', onclick: () => { dismissed.add(a.id); drawBanner(); layout(); } }, html('span', '', svg('close', 16, 2.2))));
     geocode({ lat: +a.lat, lng: +a.lng }).then(g => { if (g && g.street && banner.contains(sub)) sub.textContent = `${g.street} \u00B7 ${sub.textContent}`; });
+    syncNotices();
   }
 
   /* ---------- cards ---------- */
+  const chipsOf = a => [
+    el('span', { class: `wd-chip st-${a.status}` }, STATUS[a.status] || 'Unconfirmed'),
+    a.official ? html('span', 'wd-chip official', `${svg('k_official', 13, 2.2)}<span>Official</span>`) : null
+  ].filter(Boolean);
+
+  const shareBtn = (id, cls = 'ghost') => el('button', { class: cls + ' wd-wa', type: 'button', 'aria-label': 'Share this alert on WhatsApp', onclick: () => { const x = byId(id); if (x) window.open(shareUrl(x), '_blank', 'noopener'); } },
+    html('span', '', svg('whatsapp', 16, 2)), 'WhatsApp');
+
+  /* "I can confirm" / "Not true": nearby residents only. An alert shows as Confirmed once enough of them agree. */
+  function voteBlock(id) {
+    const node = el('div', { class: 'wd-vote' }), hint = el('small', { class: 'wd-vote-n' });
+    const mk = (v, icon, label) => el('button', { class: 'vbtn ' + v, type: 'button', onclick: () => cast(v) }, html('span', '', svg(icon, 16, 2.4)), label);
+    const yes = mk('confirm', 'check', 'I can confirm'), no = mk('deny', 'close', 'Not true');
+    node.append(el('b', {}, 'Do you know if this is true?'), el('div', { class: 'wd-vbtns' }, yes, no), hint);
+    async function cast(v) {
+      const p = meNow();
+      if (!p) { toast('Turn on location so SafeCali can check you are nearby.'); return; }
+      yes.disabled = no.disabled = true;
+      try {
+        const r = await api('alerts/vote', 'POST', { id, vote: v, lat: p.lat, lng: p.lng });
+        const x = byId(id); if (x) Object.assign(x, r);
+        toast(v === 'confirm' ? 'Thanks. Your confirmation was added.' : 'Thanks. We recorded that this is not true.');
+        ctx.pollAlerts();
+      } catch (x) { toast(x.message); }
+      yes.disabled = no.disabled = false; onAlerts();
+    }
+    function paint() {
+      const x = byId(id); node.hidden = !x || x.mine || !isLive(x); if (!x) return;
+      yes.classList.toggle('on', x.my_vote === 'confirm'); no.classList.toggle('on', x.my_vote === 'deny');
+      yes.setAttribute('aria-pressed', x.my_vote === 'confirm'); no.setAttribute('aria-pressed', x.my_vote === 'deny');
+      const c = x.confirms || 0, d = x.denies || 0;
+      hint.textContent = (x.status === 'confirmed' ? `${c} confirmed` : `${c} of ${CONFIRM_AT} confirmations needed`) + (d ? `, ${d} say it is not true` : '') + '.';
+    }
+    return { node, paint };
+  }
+
+  /* "Are you safe?": one tap tells the friends in your circle that you are safe. */
+  function safeBlock(id) {
+    const node = el('div', { class: 'wd-safe' }), sub = el('small', {});
+    const btn = el('button', { class: 'btn sm', type: 'button', onclick: async () => {
+      const p = meNow();
+      if (!p) { toast('Turn on location so SafeCali can check you are nearby.'); return; }
+      btn.disabled = true;
+      try {
+        const r = await api('alerts/safe', 'POST', { id, lat: p.lat, lng: p.lng });
+        const x = byId(id); if (x) x.safe_sent = true;
+        toast(r.sent ? `${r.sent === 1 ? 'Your friend knows' : r.sent + ' friends know'} you are safe.` : 'Your circle already knows you are safe.');
+      } catch (x) { toast(x.message); }
+      paint();
+    } }, 'I\u2019m safe');
+    node.append(el('span', { class: 'wd-safe-t' }, el('b', {}, 'Are you safe?'), sub), btn);
+    function paint() {
+      const x = byId(id); node.hidden = !x || !isLive(x); if (!x) return;
+      const n = (S.friends || []).length, sent = !!x.safe_sent;
+      sub.textContent = sent ? 'The friends in your circle know you are safe.' : n ? 'One tap tells the friends in your circle you are safe.' : 'Add a friend in Messages. Then one tap tells them you are safe.';
+      btn.hidden = !n && !sent; btn.disabled = sent; btn.textContent = sent ? 'Sent' : 'I\u2019m safe';
+    }
+    return { node, paint };
+  }
+
   function openIncoming(a) {
     st.panel = null; st.focus = a.id; st.viewed = null; st.min = false;
+    renderIncoming(a);
+    layout(); drawZone(); fitZone({ lat: +a.lat, lng: +a.lng }, 'left');
+  }
+
+  function renderIncoming(a) {
     const title = el('h3', {}, incomingTitle(a.kind));
     const where = el('p', { class: 'wd-where-line' }, coords(a));
+    const stamp = el('span', { class: 'k sig' }), chips = el('div', { class: 'wd-chips' }), src = el('p', { class: 'wd-by' });
+    const vote = voteBlock(a.id), safe = safeBlock(a.id);
+    st.liveFn = () => {
+      const x = byId(a.id); if (!x) return;
+      stamp.textContent = `Alert / ${ago(x.created_at)}`;
+      chips.replaceChildren(...chipsOf(x)); src.textContent = sourceLine(x);
+      vote.paint(); safe.paint();
+    };
     incoming.replaceChildren(
-      el('div', { class: 'wd-ch' }, el('span', { class: 'k sig' }, `Signal / ${ago(a.created_at)}`),
+      el('div', { class: 'wd-ch' }, stamp,
         el('span', { class: 'wd-chb' }, minBtn(() => { st.min = !st.min; layout(); }), el('button', { class: 'wd-x', type: 'button', 'aria-label': 'Close', onclick: closeCards }, html('span', '', svg('close', 18))))),
-      title,
-      el('p', { class: 'wd-by' }, byLine(a)), where,
-      el('p', {}, a.note || 'No details were added.', el('br'), 'Take care if you\u2019re passing through.'),
+      title, chips, src, where,
+      el('p', {}, a.note || 'No details were added.'),
       alertPhotos(api, a.media_ids) || '',
+      guideNode(a.kind) || '',
+      vote.node, safe.node,
       el('div', { class: 'wd-acts' },
         el('button', { class: 'btn', type: 'button', onclick: () => { const x = byId(a.id) || a; st.viewed = a.id; closeCards(); fitZone({ lat: +x.lat, lng: +x.lng }, 'none'); } }, 'View on map ', html('span', 'ico', svg('out', 16, 2.2))),
-        callBtn()));
+        callBtn(), shareBtn(a.id)));
+    st.liveFn();
     geocode({ lat: +a.lat, lng: +a.lng }).then(g => { if (!g || st.focus !== a.id) return; if (g.street) title.textContent = incomingTitle(a.kind, g.street); const pl = placeOf(g); if (pl) where.textContent = `${pl} \u00B7 ${coords(a)}`; });
-    layout(); drawZone(); fitZone({ lat: +a.lat, lng: +a.lng }, 'left');
   }
 
   const minBtn = onclick => el('button', { class: 'wd-x', type: 'button', 'data-min': '', 'aria-label': 'Minimize', 'aria-expanded': 'true', onclick }, html('span', '', svg('minus', 18)));
 
-  function showMine(a) { st.panel = null; st.focus = null; st.viewed = a.id; layout(); drawZone(); fitZone({ lat: +a.lat, lng: +a.lng }, 'none'); }
+  function showMine(a) { st.panel = null; st.focus = null; st.liveFn = null; st.viewed = a.id; layout(); drawZone(); fitZone({ lat: +a.lat, lng: +a.lng }, 'none'); }
 
-  function closeCards() { st.focus = null; layout(); drawZone(); }
+  function closeCards() { st.focus = null; st.liveFn = null; layout(); drawZone(); }
 
+  /* Your own live alert. Built once per alert, then only its live parts are repainted, so open sections stay open. */
+  let mineLive = null;
   function drawMine() {
-    const a = (S.alerts || []).find(x => x.mine);
-    if (!a) { mineCard.replaceChildren(); return; }
+    const a = (S.alerts || []).find(x => x.mine && isLive(x));
+    if (!a) { mineCard.replaceChildren(); st.mineId = null; mineLive = null; return; }
+    if (st.mineId === a.id && mineLive) { mineLive(); return; }
+    st.mineId = a.id;
+    const stampT = document.createTextNode(''), chips = el('div', { class: 'wd-chips' }), src = el('p', { class: 'wd-by' }), safe = safeBlock(a.id);
+    let armed = 0;
     const stop = el('button', { class: 'ghost sm danger wd-stop', type: 'button', onclick: async () => {
-      stop.disabled = true;
-      try { await api('alerts/stop', 'POST', { id: a.id }); S.alerts = S.alerts.filter(x => x.id !== a.id); toast('Signal stopped'); ctx.pollAlerts(); } catch (x) { toast(x.message); stop.disabled = false; }
+      if (!armed) { armed = setTimeout(() => { armed = 0; stop.textContent = 'Mark as resolved'; }, 5000); stop.textContent = 'Danger is over? Tap again'; return; }
+      clearTimeout(armed); armed = 0; stop.disabled = true;
+      try {
+        await api('alerts/resolve', 'POST', { id: a.id });
+        const x = byId(a.id); if (x) { x.status = 'resolved'; x.resolved_at = new Date().toISOString(); }
+        toast('Marked as resolved. Thank you for keeping people informed.'); ctx.pollAlerts();
+      } catch (x) { toast(x.message); stop.disabled = false; stop.textContent = 'Mark as resolved'; }
       onAlerts();
-    } }, 'Stop signal');
+    } }, 'Mark as resolved');
+    mineLive = () => {
+      const x = byId(a.id); if (!x) return;
+      stampT.textContent = `Your alert / ${ago(x.created_at)}`;
+      chips.replaceChildren(...chipsOf(x)); src.textContent = sourceLine(x); safe.paint();
+    };
     mineCard.replaceChildren(
-      el('div', { class: 'wd-ch' }, el('span', { class: 'k sig' }, el('i', { class: 'live' }), `Your signal / ${ago(a.created_at)}`), minBtn(() => { st.minMine = !st.minMine; layout(); })),
-      el('h3', {}, `${kindName(a.kind)} signal is live`),
-      el('p', {}, 'Everyone on SafeCali can see where you are.'),
+      el('div', { class: 'wd-ch' }, el('span', { class: 'k sig' }, el('i', { class: 'live' }), stampT), minBtn(() => { st.minMine = !st.minMine; layout(); })),
+      el('h3', {}, a.kind === 'emergency' ? 'Your alert is live' : `${kindName(a.kind)} alert is live`),
+      chips, src,
+      el('p', {}, `People within ${RADIUS_KM} km can see it. If others confirm it, it shows as Confirmed.`),
       alertPhotos(api, a.media_ids) || '',
-      el('div', { class: 'wd-acts' }, callBtn('ghost sm'), stop));
+      guideNode(a.kind, false) || '',
+      safe.node,
+      el('div', { class: 'wd-acts' }, callBtn('ghost sm'), shareBtn(a.id, 'ghost sm'), stop));
+    mineLive();
   }
 
   /* what is visible, and where it sits */
   function layout() {
-    const idle = !st.panel && !st.focus, mine = (S.alerts || []).some(a => a.mine);
+    const idle = !st.panel && !st.focus, mine = (S.alerts || []).some(a => a.mine && isLive(a));
     incoming.hidden = !st.focus || !byId(st.focus);
     panel.hidden = !st.panel;
     q('[data-scrim]').hidden = !st.panel;
@@ -345,7 +476,7 @@ export function createWorld(ctx) {
     try {
       await api('alerts', 'POST', { kind: st.kind, lat: p.lat, lng: p.lng, note: st.note.trim(), photos: st.photos.map(u => u.split(',')[1]) });
       st.sending = false; st.kind = null; st.note = ''; st.photos = []; st.pin = null; st.panel = null;
-      toast('Signal sent. Everyone on SafeCali can see it.'); layout(); await ctx.pollAlerts(); onAlerts();
+      toast(`Alert sent to people within ${RADIUS_KM} km.`); layout(); await ctx.pollAlerts(); onAlerts();
     } catch (x) { st.sending = false; errEl.textContent = x.message; if (hold) hold.reset(); syncSend(); }
   }
 
@@ -383,35 +514,50 @@ export function createWorld(ctx) {
       el('span', { class: 'wd-q' }, 'Photos (optional, up to 3)'), shots, file,
       locEl, emergencyNumbers()),
       el('div', { class: 'wd-pfoot' }, errEl, holdEl, callBtn('ghost block'),
-        el('small', { class: 'wd-hint' }, 'Everyone on SafeCali will see this. It does not replace emergency services.')));
+        el('small', { class: 'wd-hint' }, `People within ${RADIUS_KM} km will see this. It does not replace emergency services.`)));
     layout(); drawZone(); updateLocRow(); syncSend();
   }
 
   /* ---------- live signals list ---------- */
   function renderSignals() {
     st.panel = 'signals';
-    const list = visibleAlerts().slice().sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    const list = visibleAlerts().slice().sort((a, b) => (isLive(b) - isLive(a)) || new Date(b.created_at) - new Date(a.created_at));
+    const live = list.filter(isLive);
     const items = list.map(a => {
       const loc = el('small', { class: 'sg-loc' }, coords(a));
-      const sub = el('small', {}, [a.mine ? 'Yours' : null, a.km == null ? null : Number(a.km).toFixed(1) + ' km away', cap(ago(a.created_at))].filter(Boolean).join(' \u00B7 '));
-      const b = el('button', { class: 'sg' + (a.mine ? ' mine' : ''), type: 'button', onclick: () => { closePanel(); a.mine ? showMine(a) : openIncoming(a); } },
-        html('span', 'sg-k', svg('k_' + (KIND_NAME[a.kind] ? a.kind : 'emergency'), 22, 1.8)),
-        el('span', { class: 'sg-b' }, el('b', {}, headline(a.kind)), sub, el('small', { class: 'sg-by' }, byLine(a)), loc, a.note ? el('em', {}, a.note) : null, a.media_ids?.length ? el('small', {}, `${a.media_ids.length} photo${a.media_ids.length > 1 ? 's' : ''}`) : null),
+      const sub = a.km == null ? null : el('small', {}, Number(a.km).toFixed(1) + ' km away');
+      const b = el('button', { class: 'sg' + (a.mine ? ' mine' : '') + (isLive(a) ? '' : ' done'), type: 'button', onclick: () => { closePanel(); a.mine && isLive(a) ? showMine(a) : openIncoming(a); } },
+        html('span', 'sg-k', svg(kindIcon(a.kind), 22, 1.8)),
+        el('span', { class: 'sg-b' }, el('b', {}, headline(a.kind)), el('span', { class: 'wd-chips sm' }, ...chipsOf(a)), el('small', { class: 'sg-by' }, sourceLine(a)), sub, loc, a.note ? el('em', {}, a.note) : null, a.media_ids?.length ? el('small', {}, `${a.media_ids.length} photo${a.media_ids.length > 1 ? 's' : ''}`) : null),
         html('span', 'sg-go', svg('out', 16, 2)));
       geocode({ lat: +a.lat, lng: +a.lng }).then(g => { if (!g || !b.isConnected) return; if (g.street) b.querySelector('b').textContent = incomingTitle(a.kind, g.street); const pl = placeOf(g); if (pl) loc.textContent = `${pl} \u00B7 ${coords(a)}`; });
-      return el('li', {}, b);
+      return el('li', { class: 'sg-row' }, b, shareBtn(a.id, 'sg-share'));
     });
     const top = panel.querySelector('.wd-body')?.scrollTop || 0;
     const numsOpen = !!panel.querySelector('.wd-nums')?.open;
     panel.replaceChildren(
       grab(),
-      el('header', { class: 'wd-ph' }, el('div', {}, el('span', { class: 'k sig' }, 'Live signals'), el('h2', {}, list.length ? `${list.length} active` : 'All quiet')), closeBtn()),
-      el('div', { class: 'wd-body' }, list.length ? el('ul', { class: 'wd-sglist' }, ...items)
-        : el('p', { class: 'wd-quiet' }, 'Nothing has been reported in Calabar in the last 6 hours. When someone raises a signal, it shows up here and on the map.'),
+      el('header', { class: 'wd-ph' }, el('div', {}, el('span', { class: 'k sig' }, 'Alerts within ' + RADIUS_KM + ' km'), el('h2', {}, live.length ? `${live.length} active` : 'No active alerts nearby')), closeBtn()),
+      el('div', { class: 'wd-body' }, list.length ? el('ul', { class: 'wd-sglist' }, ...items) : '',
+        live.length ? '' : el('p', { class: 'wd-quiet' }, list.length ? 'Nothing else is active near you right now.' : 'Nobody has reported anything near you in the last 6 hours. That does not mean it is safe. If you see danger, raise an alert so people near you can act.'),
         emergencyNumbers(numsOpen)),
       el('div', { class: 'wd-pfoot' }, el('button', { class: 'btn block', type: 'button', onclick: () => togglePanel('send') }, 'Raise a signal'),
-      el('small', { class: 'wd-hint' }, S.alertsOn ? 'Signals stay active for 6 hours or until their sender stops them.' : 'Alerts are switched off in your account menu, so only your own signals are shown.')));
+      el('small', { class: 'wd-hint' }, S.alertsOn ? `Alerts reach people within ${RADIUS_KM} km. They stay active for 6 hours, or until they are marked resolved.` : 'Alerts are switched off in your account menu, so only your own alerts are shown.')));
     panel.querySelector('.wd-body').scrollTop = top;
+    layout(); drawZone();
+  }
+
+  /* heavy-rain sheet: what to do before and during, plus the flood and landslide steps */
+  function renderRain() {
+    st.panel = 'rain';
+    const r = rainNow;
+    panel.replaceChildren(
+      grab(),
+      el('header', { class: 'wd-ph' }, el('div', {}, el('span', { class: 'k sig' }, 'Rain warning'), el('h2', {}, r && r.level === 'high' ? 'Very heavy rain expected' : 'Heavy rain: stay ready')), closeBtn()),
+      el('div', { class: 'wd-body' },
+        el('p', { class: 'wd-rainnote' }, r ? `Forecast: about ${r.mm} mm of rain ${r.when}, peaking near ${r.peak} mm per hour. This is a forecast, not a confirmed flood or landslide, and it can change.` : 'No heavy rain is forecast for your area right now. Forecasts can change.'),
+        guideNode('rain'), guideNode('flood', false), guideNode('landslide', false), emergencyNumbers()),
+      el('div', { class: 'wd-pfoot' }, el('button', { class: 'btn block', type: 'button', onclick: () => togglePanel('send') }, 'Raise a signal'), callBtn('ghost block')));
     layout(); drawZone();
   }
 
@@ -429,7 +575,7 @@ export function createWorld(ctx) {
   function togglePanel(name) {
     if (st.panel === name) return closePanel();
     st.focus = null; st.viewed = null;
-    if (name === 'send') { renderSend(); fitZone(alertLoc()); } else renderSignals();
+    if (name === 'send') { renderSend(); fitZone(alertLoc()); } else if (name === 'rain') renderRain(); else renderSignals();
   }
 
   /* ---------- account menu ---------- */
@@ -455,7 +601,7 @@ export function createWorld(ctx) {
           el('span', { class: 'wd-pa' },
             el('button', { type: 'button', class: 'link', onclick: () => photoIn.click() }, S.me.avatar_id ? 'Change photo' : 'Add photo'),
             S.me.avatar_id ? el('button', { type: 'button', class: 'link', onclick: () => setPhoto(null) }, 'Remove') : null))),
-      el('label', { class: 'wd-sw' }, el('span', {}, 'Share my location with friends'), share),
+      el('label', { class: 'wd-sw' }, el('span', {}, 'Share my location with friends', el('small', { class: 'wd-sw-n' }, 'Off until you turn it on. Only friends can see it.')), share),
       el('label', { class: 'wd-sw' }, el('span', {}, 'Show emergency alerts'), al),
       html('span', 'wd-menu-call', `<a href="tel:112">${svg('phone', 16, 2)}<span>Call 112</span></a>`),
       el('button', { class: 'wd-lo', type: 'button', onclick: ctx.logout }, 'Log out'));
@@ -490,7 +636,7 @@ export function createWorld(ctx) {
 
   /* ---------- state hooks ---------- */
   function onAlerts() {
-    const all = S.alerts || [], others = S.alertsOn ? all.filter(a => !a.mine) : [];
+    const all = S.alerts || [], others = S.alertsOn ? all.filter(a => !a.mine && isLive(a)) : [];
     if (S.polled) {
       if (firstAlerts) { all.forEach(a => carded.add(a.id)); firstAlerts = false; }
       else {
@@ -501,6 +647,7 @@ export function createWorld(ctx) {
     }
     if (st.focus && !byId(st.focus)) st.focus = null;
     syncHud(); drawBanner(); drawMine(); drawAlertMarks(); layout(); drawZone();
+    if (st.focus && st.liveFn) st.liveFn();
     if (st.panel === 'signals') renderSignals();
   }
 

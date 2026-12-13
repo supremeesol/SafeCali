@@ -2,7 +2,7 @@
 
 **One signal. The whole city hears.**
 
-SafeCali is a mobile-first safety and emergency web app for Calabar, Nigeria. Anyone can raise a signal (fire, accident, medical, robbery, assault, flood, feel unsafe, other) with a deliberate slide-to-send gesture, and everyone on the platform sees it on a live map. Alongside that, users keep a private circle of friends who can share live location and message each other with text, photos and voice notes.
+SafeCali is a mobile-first safety and emergency web app for Calabar, Nigeria. Anyone can raise a signal (flood, landslide, fire, accident, medical, robbery, other) with a deliberate slide-to-send gesture. People within 15 km see it on a live map, confirm or dispute it, and get clear steps to take. Alongside that, users keep a private circle of friends who can share live location and message each other with text, photos and voice notes.
 
 > SafeCali does not replace emergency services. It sits next to them: every signal screen keeps one-tap access to **112** and the local Calabar emergency numbers.
 
@@ -11,17 +11,26 @@ SafeCali is a mobile-first safety and emergency web app for Calabar, Nigeria. An
 ## Features
 
 **Signals**
-- Eight signal types: fire, accident, medical, robbery, assault, flood, feel unsafe, other.
+- Seven signal types, floods and landslides first: flood, landslide, fire, accident, medical, robbery, other. All are shown at once, no scrolling.
 - Slide-to-send (no confirm dialog to fumble, hard to trigger by accident). Keyboard accessible with the arrow keys.
 - Optional note (max 140 characters) and up to 3 photos, compressed on the device before upload.
-- Signals are visible to everyone on SafeCali for **6 hours**, or until the sender stops them.
-- Incoming signal banner and card with distance ("x km from you") and a 5 km zone drawn on the map.
-- Rate limit: 3 signals per 10 minutes per user. Sending a new signal ends the sender's previous one.
+- **15 km radius:** only people within 15 km are shown (and notified of) a signal. Without a position you only see your own.
+- Signals stay for **6 hours**, or until the sender marks them **Resolved** (shown as Resolved for another hour, then removed).
+- **Confirmations:** nearby residents tap "I can confirm" or "Not true". A signal shows **Confirmed** after 3 confirmations; 3 or more "not true" votes (and more than confirmations) mark it **Disputed**. You cannot vote on your own signal.
+- **Source and time on every signal:** "Reported by a resident, 3 confirmations, 10 min ago".
+- **What to do now:** short steps for flood, landslide and fire on every signal card.
+- **Are you safe?** One tap tells the friends in your circle you are safe (arrives in their chat).
+- **WhatsApp share** on every signal.
+- **Official badge:** a trusted moderator can mark a signal Official at `/moderator.html` (password protected, set `MOD_PASSWORD`). The moderator can also resolve a signal or remove a false alarm.
+- Incoming signal banner and card with distance ("x km from you").
+- Rate limit: 3 signals per 10 minutes per user.
 
 **Live map**
 - MapLibre GL with OpenFreeMap (OpenStreetMap data). No map key needed.
 - Street names from OSM Nominatim reverse geocoding (cached and throttled to about 1 request/second).
-- 7-day weather chip from Open-Meteo (no key).
+- Incident pins show type, time and number of confirmations.
+- 7-day weather chip from Open-Meteo (no key). When heavy rain is forecast (25 mm+ or 8 mm/h+ in the next 48 hours, 50%+ chance) a flood and landslide warning banner appears, worded as a forecast, not a confirmed event.
+- Status chip reads "No active alerts nearby". "All clear" only appears after an incident was marked Resolved.
 - Friends who share location appear live; everyone else is invisible.
 
 **Circle and messaging**
@@ -79,6 +88,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
 | Variable | Required | Purpose |
 |---|---|---|
 | `DATABASE_URL` | yes | Neon Postgres connection string |
+| `MOD_PASSWORD` | no | Password for `/moderator.html`. Without it the moderator page is disabled |
 | `AUTH_SECRET` | yes | Long random string used to sign login tokens |
 | `VITE_MAP_STYLE` | no | Override the basemap style URL (any MapLibre style JSON) |
 | `PORT` | no | Local dev port (default 3000) |
@@ -134,15 +144,18 @@ All routes live under `/api/`. Everything except `register` and `login` requires
 | `media?id=` | GET | Authorised media fetch |
 | `avatar` | POST | Set or remove profile photo |
 | `location`, `location-off` | POST | Share / stop sharing live location |
-| `alerts` | GET, POST | List active signals / raise one |
-| `alerts-stop` | POST | End your signal |
+| `alerts` | GET, POST | List signals within 15 km (send `lat`, `lng`) / raise one |
+| `alerts-resolve` | POST | Mark your signal Resolved |
+| `alerts-vote` | POST | "I can confirm" / "Not true" (must be within 15 km) |
+| `alerts-safe` | POST | Tell your friends you are safe |
+| `mod-login`, `mod-alerts`, `mod-official`, `mod-resolve`, `mod-remove` | | Moderator tools (moderator token only) |
 
 ---
 
 ## Known limitations
 
 - Updates use polling (signals every 15 s, friends every 6 s), not push. Users only get alerts while the app is open.
-- Signals are visible to all users with exact coordinates. There is no moderation queue for false alarms yet.
+- Signals show exact coordinates to people within 15 km. False alarms are handled by confirmations, rate limits and the moderator page, not a full moderation queue.
 - Photos and voice notes are stored as base64 in Postgres. Fine at demo scale; use object storage for production.
 - Passwords must be at least 6 characters and there is no password reset yet.
 

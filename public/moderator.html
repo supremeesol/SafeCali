@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>SafeCali moderator</title>
+<style>
+  :root { color-scheme: dark; --bg: #090a0b; --card: #111315; --line: rgba(255,255,255,.14); --text: #f4f2ee; --mute: #a3a5a7; --sig: #ff6a1a; --ok: #3ddc84; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 400 1rem/1.5 "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 28px 18px 60px; }
+  h1 { margin: 0 0 4px; font-size: 1.6rem; letter-spacing: -.02em; } h1 i { font-style: normal; color: var(--sig); }
+  p.sub { margin: 0 0 22px; color: var(--mute); font-size: .92rem; }
+  button, input { font: inherit; color: inherit; }
+  input { width: 100%; height: 48px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.05); }
+  input:focus { outline: 2px solid var(--sig); outline-offset: 1px; }
+  .btn { height: 40px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--line); background: transparent; cursor: pointer; font-weight: 600; font-size: .88rem; }
+  .btn:hover { background: rgba(255,255,255,.08); } .btn:disabled { opacity: .5; cursor: progress; }
+  .btn.primary { background: var(--sig); border-color: var(--sig); color: #160e09; } .btn.primary:hover { background: #ff7b32; }
+  .btn.good { border-color: rgba(61,220,132,.55); color: var(--ok); }
+  .btn.bad { border-color: rgba(255,106,26,.55); color: #ff9a67; }
+  #login { display: grid; gap: 12px; max-width: 360px; }
+  .err { min-height: 1.3em; color: #ff9a67; font-size: .88rem; }
+  .bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  li { padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+  li.done { opacity: .6; }
+  .top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .top b { font-size: 1.1rem; }
+  .chip { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 999px; font-size: .7rem; font-weight: 700; border: 1px solid var(--line); }
+  .chip.confirmed { background: var(--sig); border-color: var(--sig); color: #160e09; } .chip.resolved { color: var(--ok); border-color: rgba(61,220,132,.5); }
+  .chip.unconfirmed { border-style: dashed; } .chip.official { background: #fff; color: #14130f; border-color: #fff; }
+  .meta { margin: 6px 0 0; color: var(--mute); font-size: .84rem; }
+  .note { margin: 8px 0 0; font-size: .92rem; }
+  .acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .empty { padding: 30px 0; color: var(--mute); }
+  .toast { position: fixed; left: 50%; bottom: 24px; translate: -50% 0; padding: 12px 18px; border-radius: 10px; background: #fff; color: #14130f; font-weight: 600; font-size: .9rem; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Safe<i>Cali</i> moderator</h1>
+  <p class="sub">Give trusted alerts an Official badge, close finished incidents, or remove false alarms. Moderators only.</p>
+
+  <form id="login" autocomplete="off">
+    <input id="pw" type="password" placeholder="Moderator password" aria-label="Moderator password" autocomplete="current-password" required>
+    <button class="btn primary" type="submit">Sign in</button>
+    <p class="err" id="lerr" role="alert"></p>
+  </form>
+
+  <section id="panel" hidden>
+    <div class="bar"><b id="count"></b><span><button class="btn" id="refresh" type="button">Refresh</button> <button class="btn" id="out" type="button">Sign out</button></span></div>
+    <ul id="list"></ul>
+  </section>
+</main>
+<div class="toast" id="toast" hidden></div>
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  let token = null; try { token = sessionStorage.getItem('safecali_mod'); } catch {}
+  const KIND = { flood: 'Flood', landslide: 'Landslide', fire: 'Fire', accident: 'Accident', medical: 'Medical', robbery: 'Robbery', emergency: 'Other', assault: 'Assault', unsafe: 'Feel unsafe' };
+  const ago = d => { const s = (Date.now() - new Date(d)) / 1000; return s < 60 ? 'just now' : s < 3600 ? Math.floor(s / 60) + ' min ago' : s < 86400 ? Math.floor(s / 3600) + ' h ago' : Math.floor(s / 86400) + ' d ago'; };
+  let tt; const toast = m => { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => { t.hidden = true; }, 3200); };
+
+  async function call(path, method = 'GET', body) {
+    const r = await fetch('/api/' + path, { method, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: body ? JSON.stringify(body) : undefined });
+    let d = {}; try { d = await r.json(); } catch {}
+    if (r.status === 401 && token && path !== 'mod-login') { signOut(); throw new Error('Session ended. Sign in again.'); }
+    if (!r.ok) throw new Error(d.error || 'Something went wrong.');
+    return d;
+  }
+  function signOut() { token = null; try { sessionStorage.removeItem('safecali_mod'); } catch {} $('#panel').hidden = true; $('#login').hidden = false; $('#pw').value = ''; }
+
+  const chip = (cls, text) => { const c = document.createElement('span'); c.className = 'chip ' + cls; c.textContent = text; return c; };
+  function row(a) {
+    const li = document.createElement('li'); if (a.status === 'resolved') li.className = 'done';
+    const top = document.createElement('div'); top.className = 'top';
+    const b = document.createElement('b'); b.textContent = KIND[a.kind] || 'Other';
+    top.append(b, chip(a.status, a.status[0].toUpperCase() + a.status.slice(1)));
+    if (a.official) top.append(chip('official', 'Official'));
+    const meta = document.createElement('p'); meta.className = 'meta';
+    meta.textContent = `${ago(a.created_at)} \u00B7 ${a.confirms} confirmed, ${a.denies} say not true \u00B7 ${(+a.lat).toFixed(4)}, ${(+a.lng).toFixed(4)}`;
+    li.append(top, meta);
+    if (a.note) { const n = document.createElement('p'); n.className = 'note'; n.textContent = a.note; li.append(n); }
+    const acts = document.createElement('div'); acts.className = 'acts';
+    const act = (label, cls, fn) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'btn ' + cls; x.textContent = label; x.onclick = async () => { x.disabled = true; try { await fn(); await load(); } catch (e) { toast(e.message); x.disabled = false; } }; acts.append(x); };
+    act(a.official ? 'Remove Official badge' : 'Give Official badge', a.official ? '' : 'good', () => call('mod-official', 'POST', { id: a.id, official: !a.official }));
+    if (a.status !== 'resolved') act('Mark resolved', '', () => call('mod-resolve', 'POST', { id: a.id }));
+    act('Remove (false alarm)', 'bad', () => { if (!confirm('Remove this alert for everyone?')) return Promise.reject(new Error('Cancelled')); return call('mod-remove', 'POST', { id: a.id }); });
+    li.append(acts);
+    return li;
+  }
+  async function load() {
+    const list = await call('mod-alerts');
+    $('#count').textContent = list.length ? `${list.length} alert${list.length === 1 ? '' : 's'} in the last 24 hours` : 'No alerts in the last 24 hours';
+    const ul = $('#list'); ul.replaceChildren(...list.map(row));
+    if (!list.length) { const e = document.createElement('p'); e.className = 'empty'; e.textContent = 'Nothing to review right now.'; ul.append(e); }
+  }
+  function show() { $('#login').hidden = true; $('#panel').hidden = false; return load().catch(e => toast(e.message)); }
+
+  $('#login').addEventListener('submit', async e => {
+    e.preventDefault(); $('#lerr').textContent = '';
+    try { const d = await call('mod-login', 'POST', { password: $('#pw').value }); token = d.token; try { sessionStorage.setItem('safecali_mod', token); } catch {} await show(); }
+    catch (x) { $('#lerr').textContent = x.message; }
+  });
+  $('#refresh').onclick = () => load().catch(e => toast(e.message));
+  $('#out').onclick = signOut;
+  if (token) show();
+})();
+</script>
+</body>
+</html>

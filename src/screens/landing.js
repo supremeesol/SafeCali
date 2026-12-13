@@ -4,7 +4,7 @@ import { svg, brandHtml } from '../lib/icons.js';
 import { reveal, marquee } from '../lib/fx.js';
 import { createAuth } from './auth.js';
 
-const KINDS = [['Fire', 'k_fire'], ['Accident', 'k_accident'], ['Medical', 'k_medical'], ['Robbery', 'k_robbery'], ['Assault', 'k_assault'], ['Flood', 'k_flood'], ['Feel unsafe', 'k_unsafe'], ['Other', 'k_emergency']];
+const KINDS = [['Flood', 'k_flood'], ['Landslide', 'k_landslide'], ['Fire', 'k_fire'], ['Accident', 'k_accident'], ['Medical', 'k_medical'], ['Robbery', 'k_robbery'], ['Other', 'k_emergency']];
 const QUICK = [
   ['01', 'Raise a signal'],
   ['02', 'Live city map'],
@@ -13,7 +13,7 @@ const QUICK = [
 ];
 const STEPS = [
   ['01', 'Raise it', 'Pick what is happening, add a line and up to three photos if you can, then slide to send. No confirm dialog to fumble.', 'Slide to send'],
-  ['02', 'Everyone sees it', 'Everyone on SafeCali sees your signal on the live map, with how far away it is and what happened. It stays up for 6 hours, or until you stop it.', 'Live map'],
+  ['02', 'People nearby confirm it', 'Residents within 15 km see your alert on the live map, with the time, how many people confirmed it, and clear steps to take. It stays up for 6 hours, or until it is marked resolved.', 'Live map'],
   ['03', 'Reach your people', 'Message the friends in your circle, or call 112, Nigeria\u2019s national emergency number, in one tap.', 'Call 112']
 ];
 const FEATS = [
@@ -41,7 +41,7 @@ export function renderLanding({ submit }) {
         <div class="lp-hin">
           <p class="lp-hey">Hey Calabar,</p>
           <h1 class="lp-h1">One signal.<br>The whole<br>city <mark>hears.</mark></h1>
-          <p class="lp-tagh">Let everyone on SafeCali know the moment something happens.</p>
+          <p class="lp-tagh">In 2026, floods, landslides and fires cost lives in Calabar. SafeCali gives early warning, confirmed reports, and clear steps to take.</p>
           <div class="lp-cta">${pill('', 'Join SafeCali', 'register')}<p class="lp-member">Already a member? <button type="button" data-m="login">Log in</button></p></div>
         </div>
         <ul class="lp-quick" aria-label="What you can do">${QUICK.map(([n, t]) => `<li><span class="k">#${n}</span>${t}</li>`).join('')}</ul>
@@ -59,7 +59,7 @@ export function renderLanding({ submit }) {
             <h2 class="lp-h2" data-r>Raise it. Share it. Stay connected.</h2>
           </div>
           <div class="lp-side" data-r>
-            <p class="lp-lede">Raise a signal and everyone on SafeCali sees it on the live map.</p>
+            <p class="lp-lede">Raise a signal and people within 15 km see it on the live map, confirm it, and know what to do.</p>
             <p class="lp-mute">Built so nothing has to be learned in the middle of a crisis.</p>
             ${pill('acc', 'Join SafeCali', 'register')}
           </div>
@@ -72,7 +72,7 @@ export function renderLanding({ submit }) {
           <div class="lp-split-l" data-r>
             <p class="lp-label">What is inside</p>
             <h2 class="lp-h2">Built for the worst day</h2>
-            <p class="lp-lede">One map. Eight kinds of signal. You stay in control of who sees you, and when.</p>
+            <p class="lp-lede">One map. Seven kinds of signal, floods and landslides first. You stay in control of who sees you, and when.</p>
           </div>
           <ul class="lp-flist">${FEATS.map(([i, t, p], n) => `<li data-r><span class="fi">${svg(i, 22, 1.7)}</span><div><h3>${t}</h3><p>${p}</p></div><span class="fn">#0${n + 1}</span></li>`).join('')}</ul>
         </div>

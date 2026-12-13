@@ -7,6 +7,9 @@ const fetchOne = p => queue = queue.catch(() => {}).then(async () => {
   return r.ok ? r.json() : null;
 });
 
+/* Synchronous lookup of an address that was already fetched (used where a click must not wait, like opening WhatsApp). */
+export const cachedGeo = p => (p && cache.get(p.lat.toFixed(4) + ',' + p.lng.toFixed(4))) || null;
+
 export async function geocode(p) {
   if (!p) return null;
   const k = p.lat.toFixed(4) + ',' + p.lng.toFixed(4);

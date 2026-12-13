@@ -6,9 +6,9 @@ A briefing for whoever is presenting SafeCali at the hackathon. Read this once e
 
 ## 1. The one-sentence pitch
 
-> **SafeCali lets anyone in Calabar raise an emergency signal in one slide, so the whole city sees what is happening, where, and how far away, while keeping one tap to 112.**
+> **SafeCali gives Calabar early warning, confirmed reports, and clear steps to take. Anyone raises a signal in one slide; people within 15 km see it, confirm it, and know what to do, with one tap to 112.**
 
-Shorter still, the tagline on the landing page: **"One signal. The whole city hears."**
+Pitch line: **"One signal. The whole city hears. In 2026, floods, landslides and fires cost lives in Calabar. SafeCali gives early warning, confirmed reports, and clear steps to take."** (Have a source ready for the 2026 claim.)
 
 ## 2. The problem (30 seconds)
 
@@ -22,7 +22,7 @@ Shorter still, the tagline on the landing page: **"One signal. The whole city he
 
 SafeCali is a mobile-first web app with three parts:
 
-1. **Signals.** Pick what is happening (fire, accident, medical, robbery, assault, flood, feel unsafe, other), add a note and up to 3 photos, then **slide to send**.
+1. **Signals.** Pick what is happening (flood, landslide, fire, accident, medical, robbery, other), add a note and up to 3 photos, then **slide to send**.
 2. **A live map.** Every active signal shows on a map with distance from you and a 5 km zone. Signals stay live for 6 hours or until the sender ends them.
 3. **Your circle.** Friends you choose can share live location and message you with text, photos and voice notes.
 
@@ -40,7 +40,12 @@ These are the decisions to point at when judges ask "why?".
 | **No map API key** (MapLibre + OpenFreeMap + OSM) | Zero cost and no billing risk. Anyone can run it. |
 | **One serverless API file** | Runs on Vercel *and* Cloudflare Workers unchanged. Simple to deploy and audit. |
 | **Neon Postgres** | Serverless, no infrastructure to manage, tables self-create on first request. |
-| **6-hour expiry** | Stale alarms destroy trust. Old signals disappear on their own. |
+| **6-hour expiry + Resolved state** | Stale alarms destroy trust. Old signals disappear, and the sender can close one. |
+| **"No active alerts nearby", never "All clear"** | Nobody reporting does not mean it is safe. "All clear" only follows a Resolved incident. |
+| **15 km radius** | Only people nearby can act, and it cuts spam. |
+| **Confirmations (3 to show Confirmed)** | Stops rumours and false alarms; people trust what neighbours confirmed. |
+| **Source and time on every signal** | People judge trust by who reported it and how old it is. |
+| **Official badge via moderator page** | Answers "what if someone posts a fake alert?" and shows how an agency could use it. |
 | **Rate limits** (3 signals / 10 min, 10 reports / hour) | Cheap protection against spam and abuse. |
 | **Block and report built in** | Any social feature needs safety controls from day one. |
 
@@ -57,11 +62,11 @@ These are the decisions to point at when judges ask "why?".
 1. **Landing page (15 s).** Show the headline and the playable beacon. "This is what a visitor sees."
 2. **Log in as A (10 s).** Land on the map. Point out the weather chip and your position.
 3. **Raise a signal (40 s).** Open Alert, pick *Fire*, type a short note, attach a photo, **slide to send**. Say: "No confirm screen. One deliberate gesture."
-4. **Switch to B (30 s).** The incoming banner appears with the signal type and distance (allow up to 15 seconds; the app polls). Open the card, show the photo, the note and the 5 km zone.
+4. **Switch to B (30 s).** The incoming banner appears with the signal type and distance (allow up to 15 seconds; the app polls). Open the card, show the source line, the "What to do now" steps, and tap **I can confirm**. Tap **I'm safe** to message A.
 5. **Circle and chat (40 s).** Open Friends/Chats. Show A sharing live location, send a text and a voice note from B to A.
 6. **Safety controls (20 s).** Show Block and Report in the chat menu. "Every social feature ships with a way to protect yourself."
 7. **Emergency numbers (15 s).** Open the Calabar numbers list. "We never pretend to replace 112. We make it one tap away."
-8. **Stop the signal (10 s).** End it from A and show it clears.
+8. **Resolve the signal (10 s).** Mark it resolved from A; the status chip then reads "All clear".
 
 **Timing tip:** alerts poll every 15 seconds. Narrate while you wait; do not stand in silence. Send the signal *first*, then talk about the problem while it propagates.
 
@@ -88,11 +93,12 @@ Neon Postgres: users, friends, messages, alerts, blocks, reports, media
 
 ## 7. Numbers worth remembering
 
-- **8** signal types
+- **7** signal types
 - **6 hours**: how long a signal stays live
 - **3** photos per signal
 - **140** characters per note
-- **5 km**: the zone shown around a signal
+- **15 km**: who is told about a signal
+- **3** confirmations to show Confirmed
 - **3** signals per **10 minutes** per user (rate limit)
 - **112**: Nigeria's national emergency number
 - **7** Calabar / Cross River emergency contacts built in
@@ -103,10 +109,10 @@ Neon Postgres: users, friends, messages, alerts, blocks, reports, media
 No, and the app says so. SafeCali does not dispatch responders. It alerts the people around you and puts 112 and local numbers one tap away. It complements official services.
 
 **"What about false alarms or abuse?"**
-Today: rate limiting, one active signal per user, 6-hour expiry, and block/report on users. Next: report-a-signal, trust scoring, and community confirmation ("I see this too").
+Today: nearby residents confirm or dispute, signals show source and time, rate limiting (3 per 10 minutes), 6-hour expiry, a moderator who can badge, resolve or remove, and block/report on users. Next: trust scoring.
 
 **"Is my location exposed?"**
-Sharing is off by default. Only accepted friends see your live position, and turning it off clears it from the server. One honest caveat: when you raise a signal, its coordinates are visible to all users, because that is the point of the signal.
+Sharing is off by default. Only accepted friends see your live position, and turning it off clears it from the server. One honest caveat: when you raise a signal, its coordinates are visible to people within 15 km, because that is the point of the signal.
 
 **"Will it work without internet or when the app is closed?"**
 Not yet. Alerts arrive while the app is open (polling). Push notifications via a service worker are the first roadmap item.
@@ -128,15 +134,15 @@ Start where we can validate with real users: a mid-sized city with a strong comm
 Judges respect honesty. If asked, say:
 
 - Updates are polling-based, not push, so alerts need the app open.
-- Signals are public to all users with exact coordinates and there is no moderation queue yet.
+- Signals show exact coordinates to people within 15 km; moderation is a simple password page, not a full queue.
 - Media is stored as base64 in Postgres (fine for a demo, not for production).
 - No password reset yet; minimum password length is 6.
 
 ## 10. Roadmap (what you say you will build next)
 
 1. Push notifications and a service worker (alerts when the app is closed).
-2. "I see this too" confirmations and signal reporting to reduce false alarms.
-3. Verified responder accounts (fire service, police, community wardens) who can acknowledge and update a signal.
+2. Trust scoring for repeat reporters.
+3. Verified responder accounts (fire service, police, community wardens) with their own logins instead of one moderator password.
 4. Offline-friendly mode and SMS fallback for low-connectivity areas.
 5. Object storage for media, and a moderation dashboard.
 6. Expand to other Nigerian cities by swapping the emergency-numbers list and map centre.
@@ -156,7 +162,7 @@ Judges respect honesty. If asked, say:
 
 ```bash
 npm install
-cp .env.example .env.local     # set DATABASE_URL and AUTH_SECRET
+cp .env.example .env.local     # set DATABASE_URL, AUTH_SECRET and (optional) MOD_PASSWORD
 npm run check
 npm run dev                    # http://localhost:3000
 ```

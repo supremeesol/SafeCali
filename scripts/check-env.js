@@ -11,4 +11,5 @@ for (const [k, hint] of need) {
   if (!ok) bad++;
   console.log((ok ? 'OK      ' : 'MISSING ') + k + (ok ? '' : '  -> ' + hint));
 }
+console.log(process.env.MOD_PASSWORD ? 'OK      MOD_PASSWORD (moderator page /moderator.html)' : 'OPTIONAL MOD_PASSWORD  -> set it to enable the moderator page (/moderator.html) that gives alerts the Official badge');
 process.exit(bad ? 1 : 0);

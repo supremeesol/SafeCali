@@ -6,12 +6,14 @@ import './styles/world.css';
 import './styles/clean-ui.css';
 import './styles/community.css';
 import './styles/shell.css';
+import './styles/trust.css';
 import { $, toast } from './lib/dom.js';
 import { renderLanding } from './screens/landing.js';
 import { createWorld } from './screens/world.js';
 import { locationPopup } from './lib/popup.js';
 import { renderMessages } from './screens/messages.js';
 import { initAvatars } from './lib/avatar.js';
+import { headline, isLive } from './lib/alerts.js';
 
 /* Map: MapLibre GL + OpenFreeMap (OpenStreetMap data). No API key or billing needed. */
 const MAP_STYLE = import.meta.env.VITE_MAP_STYLE || 'https://tiles.openfreemap.org/styles/liberty';
@@ -164,14 +166,12 @@ const requestLocation = () => new Promise(res => {
     { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
 });
 
-const KIND_LABEL = { fire: 'Fire', accident: 'Accident', medical: 'Medical', robbery: 'Robbery', assault: 'Assault', flood: 'Flood', unsafe: 'Feel unsafe', emergency: 'Emergency' };
-
 async function pollAlerts() {
   if (!S.token) return;
-  const p = await Promise.race([getPos(), new Promise(r => setTimeout(r, 4000, null))]); // alerts reach everyone; position only adds the distance
+  const p = await Promise.race([getPos(), new Promise(r => setTimeout(r, 4000, null))]); // only people within 15 km get an alert, so the server needs your position
   try {
     S.alerts = await api('alerts' + (p ? `?lat=${p.lat}&lng=${p.lng}` : ''));
-    const fresh = S.alerts.filter(a => !a.mine && !S.seen.has(a.id));
+    const fresh = S.alerts.filter(a => !a.mine && isLive(a) && !S.seen.has(a.id));
     S.alerts.forEach(a => S.seen.add(a.id));
     if (fresh.length && S.polled && S.alertsOn) notifyAlert(fresh[0]);
     S.polled = true;
@@ -179,7 +179,7 @@ async function pollAlerts() {
   } catch {}
 }
 function notifyAlert(a) {
-  const t = (a.kind === 'unsafe' ? 'Someone feels unsafe' : (KIND_LABEL[a.kind] || 'Emergency') + ' alert') + (a.km == null ? '' : ` (${Number(a.km).toFixed(1)} km from you)`);
+  const t = (a.kind === 'emergency' ? 'Alert' : headline(a.kind) + ' alert') + (a.km == null ? '' : ` (${Number(a.km).toFixed(1)} km from you)`) + (a.status === 'confirmed' ? ', confirmed' : ', not yet confirmed');
   toast(t); if (navigator.vibrate) navigator.vibrate([400, 150, 400, 150, 400]);
   try { if (window.Notification && Notification.permission === 'granted') new Notification(t, { body: a.note || 'Open SafeCali to see where.' }); } catch {}
 }
