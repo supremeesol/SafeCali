@@ -85,9 +85,17 @@ module.exports = async (req, res) => {
         try { await sendMail({ to: email, ...welcomeEmail({ username: u, url: appUrl() }) }); } catch (e) { console.error('[mail] welcome failed', e.message); }
         return send(200, { token: sign({ id: r[0].id, exp: Date.now() + 30 * 864e5 }) });
       }
+      // Slow down password guessing: failed tries are counted per IP address, and per account from that address.
+      const ip = str(String(req.headers['x-forwarded-for'] || req.headers['cf-connecting-ip'] || 'local').split(',')[0], 64);
+      const who = `login:${ip}:`, key = who + u;
+      const tries = (await sql`select count(*) filter (where ip=${key})::int as account, count(*)::int as total from mod_tries where starts_with(ip, ${who}) and at > now() - interval '15 minutes'`)[0];
+      if (tries.account >= 8 || tries.total >= 40) return send(429, { error: 'Too many attempts. Try again in 15 minutes.' });
       // log in with either the username or the email
       const r = u.includes('@') ? await sql`select id, pass from users where lower(email)=${u}` : await sql`select id, pass from users where username=${u}`;
-      if (!r.length || !check(pw, r[0].pass)) return send(401, { error: 'Wrong username or password' });
+      if (!r.length || !check(pw, r[0].pass)) {
+        await sql`insert into mod_tries(ip) values(${key})`;
+        return send(401, { error: 'Wrong username or password' });
+      }
       return send(200, { token: sign({ id: r[0].id, exp: Date.now() + 30 * 864e5 }) });
     }
 

@@ -1,0 +1,473 @@
+/* Bottom bar: fully rounded ends */
+.dock, .dock .dk { border-radius: 999px; }
+.dock .dk-sos { border-radius: 50%; }
+
+/* Log in / Join */
+.auth-screen .auth-art { background: #120804 url(/theme-bg.jpg) center / cover; }
+.auth-screen .auth-art::before, .auth-screen .ar { display: none; }
+.auth-screen .auth-pane { place-items: center; }
+.auth-card { padding: 36px 32px; border-radius: 28px; background: #17191c; border: 1px solid rgba(255,255,255,.09); }
+.auth-card h2 { text-align: center; font-size: 2.4rem; }
+.auth-card .auth-sub { text-align: center; }
+.auth-card .segs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border: 0; border-radius: 999px; background: #0c0e10; }
+.auth-card .seg { padding: 13px 0; border-radius: 999px; text-align: center; }
+.auth-card .seg.on { background: #2a2e33; }
+.auth-card .seg.on::after { display: none; }
+.auth-card input { border-radius: 14px; height: 54px; }
+.auth-card input:focus { box-shadow: 0 0 0 4px rgba(255,90,31,.2); }
+.auth-card .auth-forgot { justify-self: end; text-decoration: none; }
+@media (max-width: 860px) {
+  .auth-screen .auth-pane { place-items: center; padding: 76px 16px 24px; background: linear-gradient(transparent, #101214 340px), url(/theme-bg.jpg) top / auto 420px; }
+  .auth-card { padding: 28px 20px; }
+}
+
+html[data-theme="light"] .dark-map canvas { filter: none !important; }
+html[data-theme="light"] body:has(.wd, .ms) :is(.ms-msg.mine, .msg.mine) { background: #ffe0cc !important; color: #1c1f23 !important; }
+html[data-theme="light"] body:has(.wd, .ms) :is(.ms-msg.mine, .msg.mine) :is(time, small, .ms-time) { color: #6b4a38 !important; }
+/* ---- light mode colours ---- */
+html[data-theme="light"] body:has(.wd, .ms) { --ink:#fff; --ink-2:#f6f7f8; --ink-3:#eef0f2; --ink-4:#e2e5e8; --text:#1c1f23; --mute:#5d666f; --dim:#737c85; --line:rgba(0,0,0,.09); --line-2:rgba(0,0,0,.17); background:#fff; color:var(--text); color-scheme:light; }
+html[data-theme="light"] body:has(.wd, .ms) { background: var(--ink); color: var(--text); }
+html[data-theme="light"] body:has(.wd, .ms) button, html[data-theme="light"] body:has(.wd, .ms) input, html[data-theme="light"] body:has(.wd, .ms) textarea { color: inherit; }
+html[data-theme="light"] body:has(.wd, .ms) button { background: none; border: 0; }
+html[data-theme="light"] body:has(.wd, .ms) a { color: inherit; }
+html[data-theme="light"] body:has(.wd, .ms) :focus-visible { outline: 2px solid var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) ::selection { background: var(--signal); color: var(--ink); }
+html[data-theme="light"] body:has(.wd, .ms) small { color: var(--mute); }
+html[data-theme="light"] body:has(.wd, .ms) .brand { color: var(--text); }
+html[data-theme="light"] body:has(.wd, .ms) .brand .mark { color: var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) .brand .wm i { color: var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) .k { color: var(--mute); }
+html[data-theme="light"] body:has(.wd, .ms) .k.sig { color: var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) .btn { background: var(--signal); color: var(--ink); }
+html[data-theme="light"] body:has(.wd, .ms) .btn::before { background: var(--paper); }
+html[data-theme="light"] body:has(.wd, .ms) .btn.ink { background: var(--ink); color: var(--paper); }
+html[data-theme="light"] body:has(.wd, .ms) .btn.ink::before { background: var(--paper); }
+html[data-theme="light"] body:has(.wd, .ms) .btn.ink:hover { color: var(--ink); }
+html[data-theme="light"] body:has(.wd, .ms) .btn.paper { background: var(--paper); }
+html[data-theme="light"] body:has(.wd, .ms) .btn.paper::before { background: var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) .ghost { border: 1px solid var(--line-2); color: var(--text); }
+html[data-theme="light"] body:has(.wd, .ms) .ghost:hover { background: var(--paper); border-color: var(--paper); color: var(--ink); }
+html[data-theme="light"] body:has(.wd, .ms) .ghost.danger { border-color: rgba(255, 68, 23, .5); color: var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) .ghost.danger:hover { background: var(--signal); border-color: var(--signal); color: var(--ink); }
+html[data-theme="light"] body:has(.wd, .ms) .link { color: var(--mute); }
+html[data-theme="light"] body:has(.wd, .ms) .link:hover { color: var(--text); }
+html[data-theme="light"] body:has(.wd, .ms) input, html[data-theme="light"] body:has(.wd, .ms) textarea { border: 1px solid var(--line-2); background: var(--ink-2); color: var(--text); outline: none; }
+html[data-theme="light"] body:has(.wd, .ms) input::placeholder, html[data-theme="light"] body:has(.wd, .ms) textarea::placeholder { color: var(--dim); }
+html[data-theme="light"] body:has(.wd, .ms) input:focus, html[data-theme="light"] body:has(.wd, .ms) textarea:focus { border-color: var(--signal); background: var(--ink-3); }
+html[data-theme="light"] body:has(.wd, .ms) .ferr { color: var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) .empty { color: var(--mute); }
+html[data-theme="light"] body:has(.wd, .ms) #toast { background: var(--paper); color: var(--ink); border-left: 5px solid var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) .wd { background: var(--ink); color: var(--text); }
+html[data-theme="light"] body:has(.wd, .ms) .wd small { color: var(--mute); }
+html[data-theme="light"] body:has(.wd, .ms) .wd .maplibregl-canvas { outline: none; }
+html[data-theme="light"] body:has(.wd, .ms) .wd-foot a { color: inherit; }
+html[data-theme="light"] body:has(.wd, .ms) .wd-fx { background: linear-gradient(180deg, rgba(255,255,255,0.72), transparent 20%, transparent 62%, rgba(255,255,255,0.85)); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-top, html[data-theme="light"] body:has(.wd, .ms) .wd-card, html[data-theme="light"] body:has(.wd, .ms) .wd-panel, html[data-theme="light"] body:has(.wd, .ms) .dock, html[data-theme="light"] body:has(.wd, .ms) .wd-zoom, html[data-theme="light"] body:has(.wd, .ms) .wd-menu { background: rgba(244,244,244,0.94); border: 1px solid var(--line-2); }
+html[data-theme="light"] body:has(.wd, .ms) .cell { border-left: 1px solid var(--line); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-where:hover { background: var(--ink-3); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-wxi { color: var(--amber); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-wx[data-k="moon"] .wd-wxi, html[data-theme="light"] body:has(.wd, .ms) .wd-wx[data-k="cloudmoon"] .wd-wxi { color: rgba(118,98,127,1); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-wx[data-k="rain"] .wd-wxi, html[data-theme="light"] body:has(.wd, .ms) .wd-wx[data-k="storm"] .wd-wxi { color: rgba(80,98,127,1); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-live b { color: var(--mute); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-live.on b { color: var(--ok); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-safety b { color: var(--ok); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-safety .d { background: currentColor; }
+html[data-theme="light"] body:has(.wd, .ms) .wd-safety.warn { background: var(--signal); border-left-color: var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-safety.warn .k { color: var(--ink); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-safety.warn b { color: var(--ink); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-me { border-left: 1px solid var(--line); color: var(--ink); background: var(--paper); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-me:hover { background: var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-mh { border-bottom: 1px solid var(--line); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-sw:hover { background: var(--ink-3); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-menu-call a { color: var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-menu-call a:hover { background: var(--signal); color: var(--ink); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-lo { color: var(--mute); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-lo:hover { background: var(--ink-3); color: var(--text); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-banner { background: var(--signal); color: var(--ink); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-bx:hover { background: var(--ink); color: var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-card { border-top: 4px solid var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-incoming p, html[data-theme="light"] body:has(.wd, .ms) .wd-mine p { color: rgba(54,54,54,1); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-mine .k i { background: var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-x { color: var(--text); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-x:hover { background: var(--paper); color: var(--ink); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-panel { border-top: 4px solid var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-tag { border: 1px solid var(--line-2); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-tag i { color: var(--dim); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-tag:hover { border-color: var(--paper); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-tag.on { background: var(--signal); border-color: var(--signal); color: var(--ink); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-tag.on i { color: var(--ink); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-count { color: var(--dim); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-loc .wd-ic { color: var(--paper); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-hold { background: var(--paper); color: var(--ink); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-hold::before { background: var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-sglist { border-top: 1px solid var(--line-2); }
+html[data-theme="light"] body:has(.wd, .ms) .sg { border-bottom: 1px solid var(--line); }
+html[data-theme="light"] body:has(.wd, .ms) .sg:hover { background: var(--ink-3); }
+html[data-theme="light"] body:has(.wd, .ms) .sg-k { background: var(--signal); color: var(--ink); }
+html[data-theme="light"] body:has(.wd, .ms) .sg.mine .sg-k { background: var(--paper); }
+html[data-theme="light"] body:has(.wd, .ms) .sg-b em { color: rgba(54,54,54,1); }
+html[data-theme="light"] body:has(.wd, .ms) .sg-go { color: var(--mute); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-quiet { color: rgba(54,54,54,1); border-top: 1px solid var(--line-2); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-zoom button + button { border-top: 1px solid var(--line); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-zoom button:hover { background: var(--paper); color: var(--ink); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-zoom .zl { color: var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-zoom .zl:hover { color: var(--ink); background: var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-foot small { color: var(--dim); }
+html[data-theme="light"] body:has(.wd, .ms) .dk { color: var(--mute); }
+html[data-theme="light"] body:has(.wd, .ms) .dk:hover { color: var(--paper); background: var(--ink-3); }
+html[data-theme="light"] body:has(.wd, .ms) .dk.on { background: var(--paper); color: var(--ink); }
+html[data-theme="light"] body:has(.wd, .ms) .dk-sos { background: var(--signal); color: var(--ink); }
+html[data-theme="light"] body:has(.wd, .ms) .dk-sos:hover { background: var(--paper); color: var(--ink); }
+html[data-theme="light"] body:has(.wd, .ms) .dk-sos.on { background: var(--paper); color: var(--ink); }
+html[data-theme="light"] body:has(.wd, .ms) .dk-sos::after { border: 2px solid var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) .dk-badge { background: var(--ok); color: var(--ink); }
+html[data-theme="light"] body:has(.wd, .ms) .dk-badge.red { background: var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-you i { background: var(--paper); border: 3px solid var(--ink); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-you::before, html[data-theme="light"] body:has(.wd, .ms) .wd-you::after { border: 1px solid rgba(239, 233, 220, .6); background: rgba(0,0,0,0.08); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-you b { background: var(--paper); color: var(--ink); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-friend { background: var(--ink); border: 2px solid var(--ok); color: var(--ok); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-friend span { background: var(--ink); border: 1px solid var(--line-2); color: var(--text); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-friend.stale { border-color: var(--dim); color: var(--mute); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-alert { background: var(--signal); color: var(--ink); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-alert::after { border: 2px solid var(--signal); }
+@media (max-width: 699px) {
+html[data-theme="light"] body:has(.wd, .ms) .wd-where { border-left: 0; border-top: 1px solid var(--line); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-grab { background: var(--line-2); }
+}
+html[data-theme="light"] body:has(.wd, .ms) { background: #fff; color: var(--text); }
+html[data-theme="light"] body:has(.wd, .ms) :focus-visible { outline-color: var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) ::selection { background: #fbe5d7; color: #202327; }
+html[data-theme="light"] body:has(.wd, .ms) .brand .mark, html[data-theme="light"] body:has(.wd, .ms) .brand .wm i { color: var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) .k.sig { color: var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) .btn { background: var(--signal); color: #fff; }
+html[data-theme="light"] body:has(.wd, .ms) .btn:hover { background: var(--signal-deep); color: rgba(28,28,28,1); }
+html[data-theme="light"] body:has(.wd, .ms) .btn.ink { background: #fff; color: var(--text); border: 1px solid var(--line-2); }
+html[data-theme="light"] body:has(.wd, .ms) .btn.ink:hover { background: var(--ink-2); color: var(--text); }
+html[data-theme="light"] body:has(.wd, .ms) .ghost { border-color: var(--line-2); color: var(--text); }
+html[data-theme="light"] body:has(.wd, .ms) .ghost:hover { background: var(--ink-2); border-color: var(--line-2); color: var(--text); }
+html[data-theme="light"] body:has(.wd, .ms) .ghost.danger { color: var(--signal-deep); border-color: rgba(217, 87, 11, .3); }
+html[data-theme="light"] body:has(.wd, .ms) .ghost.danger:hover { background: var(--signal-soft); color: var(--signal-deep); }
+html[data-theme="light"] body:has(.wd, .ms) .link { color: var(--mute); }
+html[data-theme="light"] body:has(.wd, .ms) input, html[data-theme="light"] body:has(.wd, .ms) textarea { background: #fff; color: var(--text); border-color: var(--line-2); }
+html[data-theme="light"] body:has(.wd, .ms) input:focus, html[data-theme="light"] body:has(.wd, .ms) textarea:focus { background: #fff; border-color: var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) input::placeholder, html[data-theme="light"] body:has(.wd, .ms) textarea::placeholder { color: rgba(97,97,97,1); }
+html[data-theme="light"] body:has(.wd, .ms) input[type="checkbox"] { border: 0; background: initial; }
+html[data-theme="light"] body:has(.wd, .ms) #toast { background: #fff; color: var(--text); border: 1px solid var(--line-2); border-left: 4px solid var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) .live { background: var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) .seg.on, html[data-theme="light"] body:has(.wd, .ms) .seg:hover { color: var(--text); }
+html[data-theme="light"] body:has(.wd, .ms) .fnote { color: var(--mute); }
+html[data-theme="light"] body:has(.wd, .ms) .segs { border-color: var(--line); }
+html[data-theme="light"] body:has(.wd, .ms) .seg.on::after { background: var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) .wd { color: var(--text); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-top, html[data-theme="light"] body:has(.wd, .ms) .wd-card, html[data-theme="light"] body:has(.wd, .ms) .wd-panel, html[data-theme="light"] body:has(.wd, .ms) .dock, html[data-theme="light"] body:has(.wd, .ms) .wd-zoom, html[data-theme="light"] body:has(.wd, .ms) .wd-menu { background: rgba(255,255,255,.97); border: 1px solid var(--line-2); }
+html[data-theme="light"] body:has(.wd, .ms) .cell { border-color: var(--line); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-where:hover, html[data-theme="light"] body:has(.wd, .ms) .wd-sw:hover, html[data-theme="light"] body:has(.wd, .ms) .sg:hover, html[data-theme="light"] body:has(.wd, .ms) .wd-lo:hover { background: var(--ink-2); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-safety b, html[data-theme="light"] body:has(.wd, .ms) .wd-live.on b { color: var(--signal-deep); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-safety.warn { background: var(--signal); border-left-color: var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-me { background: #f2f3f4; color: var(--text); border-color: var(--line); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-me:hover { background: var(--signal-soft); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-menu-call a { color: var(--signal-deep); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-menu-call a:hover { background: var(--signal-soft); color: var(--signal-deep); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-banner { background: var(--signal); color: #fff; }
+html[data-theme="light"] body:has(.wd, .ms) .wd-card, html[data-theme="light"] body:has(.wd, .ms) .wd-panel { border-top: 3px solid var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-incoming p, html[data-theme="light"] body:has(.wd, .ms) .wd-mine p, html[data-theme="light"] body:has(.wd, .ms) .sg-b em, html[data-theme="light"] body:has(.wd, .ms) .wd-quiet { color: #58616a; }
+html[data-theme="light"] body:has(.wd, .ms) .wd-x { color: var(--text); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-x:hover { background: var(--ink-2); color: var(--text); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-tag { border-color: var(--line-2); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-tag:hover { border-color: var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-tag.on { background: var(--signal); border-color: var(--signal); color: #fff; }
+html[data-theme="light"] body:has(.wd, .ms) .wd-tag.on i { color: rgba(28,28,28,1); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-loc .wd-ic { color: var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-hold { background: var(--signal); color: #fff; }
+html[data-theme="light"] body:has(.wd, .ms) .wd-hold::before { background: var(--signal-deep); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-sglist { border-color: var(--line-2); }
+html[data-theme="light"] body:has(.wd, .ms) .sg { border-color: var(--line); }
+html[data-theme="light"] body:has(.wd, .ms) .sg-k { background: var(--signal); color: #fff; }
+html[data-theme="light"] body:has(.wd, .ms) .sg.mine .sg-k { background: var(--ink-3); color: var(--text); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-zoom button:hover { background: var(--ink-2); color: var(--text); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-zoom .zl { color: var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) .dk { color: var(--mute); }
+html[data-theme="light"] body:has(.wd, .ms) .dk:hover { color: var(--text); background: var(--ink-2); }
+html[data-theme="light"] body:has(.wd, .ms) .dk.on { background: var(--signal-soft); color: var(--signal-deep); }
+html[data-theme="light"] body:has(.wd, .ms) .dk-sos { background: var(--signal); color: #fff; }
+html[data-theme="light"] body:has(.wd, .ms) .dk-sos:hover, html[data-theme="light"] body:has(.wd, .ms) .dk-sos.on { background: var(--signal-deep); color: rgba(28,28,28,1); }
+html[data-theme="light"] body:has(.wd, .ms) .dk-badge { background: var(--signal); color: #fff; }
+html[data-theme="light"] body:has(.wd, .ms) .wd-friend { background: #fff; border-color: var(--signal); color: var(--signal-deep); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-friend.stale { border-color: var(--line-2); color: var(--mute); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-friend span { background: #fff; border-color: var(--line-2); color: var(--text); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-alert { background: var(--signal); color: #fff; }
+html[data-theme="light"] body:has(.wd, .ms) .cp { background: #fff; }
+html[data-theme="light"] body:has(.wd, .ms) .cp-bar, html[data-theme="light"] body:has(.wd, .ms) .cp-title, html[data-theme="light"] body:has(.wd, .ms) .clist, html[data-theme="light"] body:has(.wd, .ms) .th, html[data-theme="light"] body:has(.wd, .ms) .send { border-color: var(--line); }
+html[data-theme="light"] body:has(.wd, .ms) .cp-title { border-left-color: var(--line-2); }
+html[data-theme="light"] body:has(.wd, .ms) .cp-bar .link { color: var(--mute); }
+html[data-theme="light"] body:has(.wd, .ms) .av { background: #fbe5d7; color: var(--signal-deep); }
+html[data-theme="light"] body:has(.wd, .ms) .row { border-color: var(--line); }
+html[data-theme="light"] body:has(.wd, .ms) .row small.on { color: var(--signal-deep); }
+html[data-theme="light"] body:has(.wd, .ms) .row.live .av::after { background: var(--signal); border-color: #fff; }
+html[data-theme="light"] body:has(.wd, .ms) button.row:hover, html[data-theme="light"] body:has(.wd, .ms) button.row.on { background: var(--ink-2); }
+html[data-theme="light"] body:has(.wd, .ms) .req { background: var(--signal-soft); border-bottom-color: rgba(217,87,11,.16); }
+html[data-theme="light"] body:has(.wd, .ms) .dot { background: var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) .fintro { color: #58616a; }
+html[data-theme="light"] body:has(.wd, .ms) .sw { border-color: var(--line-2); }
+html[data-theme="light"] body:has(.wd, .ms) .sw:hover { border-color: rgba(217,87,11,.35); background: #fff; }
+html[data-theme="light"] body:has(.wd, .ms) .chats { border-top: 1px solid var(--line); }
+html[data-theme="light"] body:has(.wd, .ms) .msg { background: #f1f3f5; border-color: var(--line); }
+html[data-theme="light"] body:has(.wd, .ms) .msg.mine { background: #fff0e6; border-color: #f4d4c0; color: var(--text); }
+html[data-theme="light"] body:has(.wd, .ms) .ic-btn:hover { background: var(--ink-2); color: var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) .ic-btn.rec { background: var(--signal-soft); color: var(--signal-deep); }
+html[data-theme="light"] body:has(.wd, .ms) { background: var(--ink); color: var(--text); }
+html[data-theme="light"] body:has(.wd, .ms) .brand .wm, html[data-theme="light"] body:has(.wd, .ms) .brand { color: var(--text); }
+html[data-theme="light"] body:has(.wd, .ms) .btn { background: var(--signal); color: #15110e; }
+html[data-theme="light"] body:has(.wd, .ms) .btn:hover { background: #ff7b32; color: #15110e; }
+html[data-theme="light"] body:has(.wd, .ms) .btn.ink { background: rgba(0,0,0,0.06); border-color: var(--line-2); color: var(--text); }
+html[data-theme="light"] body:has(.wd, .ms) .btn.ink:hover { background: rgba(0,0,0,0.1); color: var(--text); }
+html[data-theme="light"] body:has(.wd, .ms) .ghost { color: var(--text); border-color: var(--line-2); }
+html[data-theme="light"] body:has(.wd, .ms) .ghost:hover { background: rgba(0,0,0,0.07); border-color: var(--line-2); color: var(--text); }
+html[data-theme="light"] body:has(.wd, .ms) .ghost.danger { color: rgba(165,77,51,1); border-color: rgba(255,106,26,.4); }
+html[data-theme="light"] body:has(.wd, .ms) .ghost.danger:hover { background: var(--signal-soft); color: rgba(165,88,66,1); }
+html[data-theme="light"] body:has(.wd, .ms) input, html[data-theme="light"] body:has(.wd, .ms) textarea { background: rgba(0,0,0,0.045); color: var(--text); border-color: var(--line-2); }
+html[data-theme="light"] body:has(.wd, .ms) input:focus, html[data-theme="light"] body:has(.wd, .ms) textarea:focus { background: rgba(0,0,0,0.065); border-color: var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) input::placeholder, html[data-theme="light"] body:has(.wd, .ms) textarea::placeholder { color: #7c8084; }
+html[data-theme="light"] body:has(.wd, .ms) #toast { background: rgba(241,241,241,0.96); color: var(--text); border-color: var(--line-2); border-left-color: var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) .live { background: var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) .seg.on, html[data-theme="light"] body:has(.wd, .ms) .seg:hover { color: rgba(28,28,28,1); }
+html[data-theme="light"] body:has(.wd, .ms) .fnote { color: rgba(88,88,88,1); }
+html[data-theme="light"] body:has(.wd, .ms) .segs { border-color: rgba(0,0,0,0.15); }
+html[data-theme="light"] body:has(.wd, .ms) .seg.on::after { background: var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) .wd { color: rgba(28,28,28,1); background: rgba(248,248,248,1); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-fx { background: linear-gradient(180deg, rgba(255,255,255,0.5), transparent 18%, transparent 58%, rgba(255,255,255,0.55)); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-top, html[data-theme="light"] body:has(.wd, .ms) .wd-card, html[data-theme="light"] body:has(.wd, .ms) .wd-panel, html[data-theme="light"] body:has(.wd, .ms) .dock, html[data-theme="light"] body:has(.wd, .ms) .wd-zoom, html[data-theme="light"] body:has(.wd, .ms) .wd-menu { background: rgba(255,255,255,0.76); border: 1px solid rgba(0,0,0,0.13); }
+html[data-theme="light"] body:has(.wd, .ms) .cell { border-color: rgba(0,0,0,0.11); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-where:hover, html[data-theme="light"] body:has(.wd, .ms) .wd-sw:hover, html[data-theme="light"] body:has(.wd, .ms) .sg:hover, html[data-theme="light"] body:has(.wd, .ms) .wd-lo:hover { background: rgba(0,0,0,0.06); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-safety b, html[data-theme="light"] body:has(.wd, .ms) .wd-live.on b { color: rgba(165,88,63,1); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-safety.warn { background: var(--signal); border-left-color: var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-me { background: rgba(0,0,0,0.07); color: rgba(28,28,28,1); border-color: rgba(0,0,0,0.1); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-me:hover { background: rgba(255,106,26,.24); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-menu-call a { color: rgba(165,77,51,1); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-menu-call a:hover { background: var(--signal-soft); color: rgba(165,88,66,1); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-banner { background: var(--signal); color: #17100b; }
+html[data-theme="light"] body:has(.wd, .ms) .wd-card, html[data-theme="light"] body:has(.wd, .ms) .wd-panel { border-top: 1px solid rgba(255,106,26,.55); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-incoming p, html[data-theme="light"] body:has(.wd, .ms) .wd-mine p, html[data-theme="light"] body:has(.wd, .ms) .sg-b em, html[data-theme="light"] body:has(.wd, .ms) .wd-quiet { color: rgba(60,60,60,1); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-x { color: rgba(28,28,28,1); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-x:hover { background: rgba(0,0,0,0.08); color: rgba(28,28,28,1); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-tag { border-color: rgba(0,0,0,0.16); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-tag:hover { border-color: var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-tag.on { background: rgba(255,106,26,.18); border-color: var(--signal); color: rgba(165,88,63,1); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-tag.on i { color: rgba(165,88,63,1); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-loc .wd-ic { color: var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-hold { background: var(--signal); color: #17100b; }
+html[data-theme="light"] body:has(.wd, .ms) .wd-hold::before { background: #ff8b45; }
+html[data-theme="light"] body:has(.wd, .ms) .wd-sglist { border-color: var(--line-2); }
+html[data-theme="light"] body:has(.wd, .ms) .sg { border-color: var(--line); }
+html[data-theme="light"] body:has(.wd, .ms) .sg-k { background: var(--signal); color: #15100d; }
+html[data-theme="light"] body:has(.wd, .ms) .sg.mine .sg-k { background: rgba(0,0,0,0.08); color: rgba(28,28,28,1); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-zoom button:hover { background: rgba(0,0,0,0.08); color: rgba(28,28,28,1); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-zoom .zl { color: var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) .dock { background: rgba(251,251,251,0.96); border-color: rgba(0,0,0,0.1); }
+html[data-theme="light"] body:has(.wd, .ms) .dk { color: rgba(99,99,99,1); }
+html[data-theme="light"] body:has(.wd, .ms) .dk:hover { color: rgba(28,28,28,1); background: rgba(0,0,0,0.08); }
+html[data-theme="light"] body:has(.wd, .ms) .dk.on { color: rgba(28,28,28,1); background: rgba(0,0,0,0.11); }
+html[data-theme="light"] body:has(.wd, .ms) .dk-sos { background: var(--signal); color: #160e09; }
+html[data-theme="light"] body:has(.wd, .ms) .dk-sos:hover, html[data-theme="light"] body:has(.wd, .ms) .dk-sos.on { background: #ff8440; color: #160e09; }
+html[data-theme="light"] body:has(.wd, .ms) .dk-sos::after { border-color: var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) .dk-badge { background: var(--signal); color: #170f0a; }
+html[data-theme="light"] body:has(.wd, .ms) .wd-friend { background: rgba(240,240,240,1); border-color: var(--signal); color: rgba(165,88,63,1); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-friend.stale { border-color: rgba(191,191,191,1); color: rgba(62,62,62,1); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-friend span { background: rgba(244,244,244,0.9); border-color: var(--line-2); color: var(--text); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-alert { background: var(--signal); color: #160e09; }
+html[data-theme="light"] body:has(.wd, .ms) .cp { background: rgba(248,248,248,1); }
+html[data-theme="light"] body:has(.wd, .ms) .cp-bar { border-color: var(--line); }
+html[data-theme="light"] body:has(.wd, .ms) .av { background: rgba(255,106,26,.18); color: rgba(165,88,63,1); }
+html[data-theme="light"] body:has(.wd, .ms) .row { border-color: var(--line); }
+html[data-theme="light"] body:has(.wd, .ms) .row small.on { color: rgba(165,88,63,1); }
+html[data-theme="light"] body:has(.wd, .ms) .row.live .av::after { background: var(--signal); border-color: rgba(248,248,248,1); }
+html[data-theme="light"] body:has(.wd, .ms) button.row:hover, html[data-theme="light"] body:has(.wd, .ms) button.row.on { background: rgba(0,0,0,0.05); }
+html[data-theme="light"] body:has(.wd, .ms) .req { background: rgba(255,106,26,.08); border-bottom-color: rgba(255,106,26,.2); }
+html[data-theme="light"] body:has(.wd, .ms) .dot { background: var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) .fintro { color: rgba(73,73,73,1); }
+html[data-theme="light"] body:has(.wd, .ms) .sw { border-color: var(--line-2); background: rgba(0,0,0,0.035); }
+html[data-theme="light"] body:has(.wd, .ms) .sw:hover { border-color: rgba(255,106,26,.35); background: rgba(0,0,0,0.05); }
+html[data-theme="light"] body:has(.wd, .ms) .chats { border-top: 1px solid var(--line); }
+html[data-theme="light"] body:has(.wd, .ms) .msg { background: rgba(238,238,238,1); border-color: var(--line); }
+html[data-theme="light"] body:has(.wd, .ms) .msg.mine { background: rgba(255,106,26,.16); border-color: rgba(255,106,26,.24); color: rgba(28,28,28,1); }
+html[data-theme="light"] body:has(.wd, .ms) .ic-btn:hover { background: rgba(0,0,0,0.08); color: var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) .ic-btn.rec { background: var(--signal-soft); color: rgba(165,88,63,1); }
+html[data-theme="light"] body:has(.wd, .ms) .ms { background: var(--ink); }
+html[data-theme="light"] body:has(.wd, .ms) .ms-btn { color: var(--mute); }
+html[data-theme="light"] body:has(.wd, .ms) .ms-btn:hover { background: rgba(0,0,0,0.07); color: var(--text); }
+html[data-theme="light"] body:has(.wd, .ms) .ms-head { border-bottom: 1px solid var(--line); }
+html[data-theme="light"] body:has(.wd, .ms) .ms-user { color: var(--mute); }
+html[data-theme="light"] body:has(.wd, .ms) .ms-side { border-right: 1px solid var(--line); background: var(--ink-2); }
+html[data-theme="light"] body:has(.wd, .ms) .ms-tabs { background: var(--ink); }
+html[data-theme="light"] body:has(.wd, .ms) .ms-tabs button { color: var(--mute); }
+html[data-theme="light"] body:has(.wd, .ms) .ms-tabs button[aria-selected="true"] { background: var(--ink-4); color: var(--text); }
+html[data-theme="light"] body:has(.wd, .ms) .ms-scroll h2 { color: var(--mute); }
+html[data-theme="light"] body:has(.wd, .ms) button.ms-row:hover { background: rgba(0,0,0,0.05); }
+html[data-theme="light"] body:has(.wd, .ms) button.ms-row.on { background: var(--signal-soft); }
+html[data-theme="light"] body:has(.wd, .ms) .ms-av { background: hsl(var(--h) 38% 34%); color: rgba(28,28,28,1); }
+html[data-theme="light"] body:has(.wd, .ms) .ms-av.live::after { background: #3ddc84; border: 2px solid var(--ink-2); }
+html[data-theme="light"] body:has(.wd, .ms) .ms-count { background: var(--signal); color: #160e09; }
+html[data-theme="light"] body:has(.wd, .ms) .ms-none { color: var(--mute); }
+html[data-theme="light"] body:has(.wd, .ms) .ms-share { background: var(--ink-3); }
+html[data-theme="light"] body:has(.wd, .ms) .ms-thread { background: var(--ink) radial-gradient(rgba(0,0,0,0.035) 1px, transparent 1px) 0 0 / 22px 22px; }
+html[data-theme="light"] body:has(.wd, .ms) .ms-blank { color: var(--mute); }
+html[data-theme="light"] body:has(.wd, .ms) .ms-chathead { background: var(--ink-2); border-bottom: 1px solid var(--line); }
+html[data-theme="light"] body:has(.wd, .ms) .ms-day { background: var(--ink-4); color: var(--mute); }
+html[data-theme="light"] body:has(.wd, .ms) .ms-hello { color: var(--mute); }
+html[data-theme="light"] body:has(.wd, .ms) .ms-msg { background: rgba(233,233,233,1); }
+html[data-theme="light"] body:has(.wd, .ms) .ms-msg.mine { background: #5a2e16; color: rgba(28,28,28,1); }
+html[data-theme="light"] body:has(.wd, .ms) .vn-play { background: var(--signal); color: #fff; }
+html[data-theme="light"] body:has(.wd, .ms) .vn-wave i { background: rgba(0,0,0,0.28); }
+html[data-theme="light"] body:has(.wd, .ms) .vn-wave i.on { background: #ff9a5c; }
+html[data-theme="light"] body:has(.wd, .ms) .ms-pill { background: rgba(233,233,233,1); border: 1px solid var(--line); }
+html[data-theme="light"] body:has(.wd, .ms) .ms-pill:focus-within { border-color: var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) .ms .ms-pill .ms-input { border: 0; background: none; outline: none; }
+html[data-theme="light"] body:has(.wd, .ms) .ms-btn.ms-round, html[data-theme="light"] body:has(.wd, .ms) .ms-btn.ms-round:hover { background: var(--signal); color: #160e09; }
+html[data-theme="light"] body:has(.wd, .ms) .ms-rec .ms-hint { color: var(--mute); }
+html[data-theme="light"] body:has(.wd, .ms) .ms-dot { background: #ff4b4b; }
+@media (max-width: 760px) {
+html[data-theme="light"] body:has(.wd, .ms) .ms-side { border-right: 0; background: var(--ink); }
+html[data-theme="light"] body:has(.wd, .ms) .ms-av.live::after { border-color: var(--ink); }
+}
+html[data-theme="light"] body:has(.wd, .ms) .wd .wd-top, html[data-theme="light"] body:has(.wd, .ms) .ms .ms-head { background: rgba(242,242,242,0.94); border: 1px solid var(--line); border-top: 1px solid var(--line); }
+html[data-theme="light"] body:has(.wd, .ms) .wd .wd-top .cell { border: 0; background: rgba(0,0,0,0.05); }
+html[data-theme="light"] body:has(.wd, .ms) .wd .wd-me { border: 0; background: var(--signal); color: #160e09; }
+html[data-theme="light"] body:has(.wd, .ms) .ms-head .ms-btn { background: rgba(0,0,0,0.05); }
+html[data-theme="light"] body:has(.wd, .ms) .wd .wd-scrim { background: rgba(255,255,255,0.35); }
+html[data-theme="light"] body:has(.wd, .ms) .wd .wd-panel, html[data-theme="light"] body:has(.wd, .ms) .wd.has-banner .wd-panel { background: rgba(242,242,242,1); border: 1px solid var(--line); }
+html[data-theme="light"] body:has(.wd, .ms) .wd .wd-grab { background: none; }
+html[data-theme="light"] body:has(.wd, .ms) .wd .wd-grab::after { background: var(--line-2); }
+html[data-theme="light"] body:has(.wd, .ms) .wd .wd-sglist { border: 0; }
+html[data-theme="light"] body:has(.wd, .ms) .wd .sg { border: 1px solid var(--line); background: rgba(0,0,0,0.035); }
+html[data-theme="light"] body:has(.wd, .ms) .wd .slide { background: rgba(233,233,233,1); border: 1px solid rgba(255,106,26,.45); }
+html[data-theme="light"] body:has(.wd, .ms) .slide .fill { background: rgba(255,106,26,.35); }
+html[data-theme="light"] body:has(.wd, .ms) .slide .knob { background: var(--signal); color: #160e09; }
+html[data-theme="light"] body:has(.wd, .ms) .lp-pop { border: 1px solid var(--line-2); background: rgba(239,239,239,1); color: var(--text); }
+html[data-theme="light"] body:has(.wd, .ms) .lp-pop::backdrop { background: rgba(255,255,255,0.6); }
+html[data-theme="light"] body:has(.wd, .ms) .lp-pop-ic { background: var(--signal-soft); color: var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) .lp-pop p { color: var(--mute); }
+html[data-theme="light"] body:has(.wd, .ms) .lp-pop-no { color: var(--mute); }
+html[data-theme="light"] body:has(.wd, .ms) .wd .wd-tag { background: rgba(0,0,0,0.04); border: 1px solid transparent; }
+html[data-theme="light"] body:has(.wd, .ms) .wd .wd-tag i { color: var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) .wd .wd-tag.on { background: var(--signal); color: #160e09; }
+html[data-theme="light"] body:has(.wd, .ms) .wd .wd-tag.on i { color: #160e09; }
+html[data-theme="light"] body:has(.wd, .ms) .wd .wd-q { color: var(--text); }
+html[data-theme="light"] body:has(.wd, .ms) .wd .wd-loc { border: 0; background: rgba(0,0,0,0.04); }
+html[data-theme="light"] body:has(.wd, .ms) .ph-strip button { background: var(--ink-3); }
+html[data-theme="light"] body:has(.wd, .ms) .ph-item button { background: rgba(255,255,255,0.72); color: rgba(28,28,28,1); }
+html[data-theme="light"] body:has(.wd, .ms) .ph-add { border: 1px dashed var(--line-2); color: var(--mute); }
+@media (max-width: 760px) {
+html[data-theme="light"] body:has(.wd, .ms) .wd .wd-top .wd-where { background: none; }
+}
+html[data-theme="light"] body:has(.wd, .ms) input[type="checkbox"].tgl { border: 0; background: rgba(0,0,0,0.2); }
+html[data-theme="light"] body:has(.wd, .ms) input[type="checkbox"].tgl::after { background: #fff; }
+html[data-theme="light"] body:has(.wd, .ms) input[type="checkbox"].tgl:checked { background: var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) input[type="checkbox"].tgl:focus-visible { outline: 2px solid var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) .av { background: rgba(214,214,214,1); }
+html[data-theme="light"] body:has(.wd, .ms) .ms-av { background: rgba(214,214,214,1); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-pa .link { color: var(--signal); background: none; border: 0; }
+html[data-theme="light"] body:has(.wd, .ms) .wd .wd-wx { color: inherit; }
+html[data-theme="light"] body:has(.wd, .ms) .wd-wxnow small { color: var(--mute); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-wxr:nth-child(even) { background: rgba(0,0,0,0.04); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-wxrn { color: rgba(80,98,127,1); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-wxh small { color: var(--mute); }
+html[data-theme="light"] body:has(.wd, .ms) .ph-full { border: 0; background: rgba(255,255,255,0.96); color: rgba(28,28,28,1); }
+html[data-theme="light"] body:has(.wd, .ms) .ph-b { background: rgba(0,0,0,0.14); color: rgba(28,28,28,1); }
+html[data-theme="light"] body:has(.wd, .ms) .ph-b.save { background: var(--signal); color: #160e09; }
+html[data-theme="light"] body:has(.wd, .ms) .ms-avbtn:hover .ms-av, html[data-theme="light"] body:has(.wd, .ms) .ms-avbtn:focus-visible .ms-av { outline: 2px solid var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) .ms-menu { background: rgba(236,236,236,1); border: 1px solid var(--line-2); }
+html[data-theme="light"] body:has(.wd, .ms) .ms-menu button:hover { background: rgba(0,0,0,0.06); }
+html[data-theme="light"] body:has(.wd, .ms) .ms-menu .danger { color: rgba(165,61,53,1); }
+html[data-theme="light"] body:has(.wd, .ms) .ms-prof { background: var(--ink); }
+html[data-theme="light"] body:has(.wd, .ms) .ms-pbar { background: var(--ink-2); border-bottom: 1px solid var(--line); }
+html[data-theme="light"] body:has(.wd, .ms) .ms-ploc { background: rgba(0,0,0,0.04); border: 1px solid var(--line); }
+html[data-theme="light"] body:has(.wd, .ms) .ms-ploc .k { color: var(--mute); }
+html[data-theme="light"] body:has(.wd, .ms) .ms-ploc b.on { color: rgba(39,110,66,1); }
+html[data-theme="light"] body:has(.wd, .ms) .ms-ploc p small { color: var(--mute); }
+html[data-theme="light"] body:has(.wd, .ms) .ms-pulse { background: #3ddc84; }
+html[data-theme="light"] body:has(.wd, .ms) .ms-pop .btn.danger { background: #d6402f; color: rgba(28,28,28,1); }
+html[data-theme="light"] body:has(.wd, .ms) .ms-opt { border: 1px solid var(--line-2); }
+html[data-theme="light"] body:has(.wd, .ms) .ms-opt.on { border-color: var(--signal); background: var(--signal-soft); }
+html[data-theme="light"] body:has(.wd, .ms) .wd .sg-b .sg-by { color: var(--text); }
+html[data-theme="light"] body:has(.wd, .ms) .wd .sg-b .sg-loc { color: var(--mute); }
+html[data-theme="light"] body:has(.wd, .ms) .wd .wd-by { color: var(--text); }
+html[data-theme="light"] body:has(.wd, .ms) .wd .wd-where-line { color: var(--mute); }
+html[data-theme="light"] body:has(.wd, .ms) .wd .wd-nums { border: 1px solid var(--line); background: rgba(0,0,0,0.035); }
+html[data-theme="light"] body:has(.wd, .ms) .wd .wd-nums-s { color: var(--text); }
+html[data-theme="light"] body:has(.wd, .ms) .wd .wd-nums-s .wd-ic { color: var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) .wd .wd-nums-s .chev { border-right: 2px solid var(--mute); border-bottom: 2px solid var(--mute); }
+html[data-theme="light"] body:has(.wd, .ms) .wd .wd-nums-l li { border-top: 1px solid var(--line); }
+html[data-theme="light"] body:has(.wd, .ms) .wd .wd-nums-l b { color: var(--text); }
+html[data-theme="light"] body:has(.wd, .ms) .wd .wd-nums-l small { color: var(--mute); }
+html[data-theme="light"] body:has(.wd, .ms) .wd .wd-num { border: 1px solid var(--line-2); color: var(--text); }
+html[data-theme="light"] body:has(.wd, .ms) .wd .wd-num svg { color: var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) .wd .wd-num:hover { background: var(--signal-soft); border-color: var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-rain { background: rgba(227,227,227,0.94); border: 1px solid rgba(255, 197, 61, .55); color: rgba(165,115,84,1); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-rain.high { background: rgba(235,231,230,0.95); border-color: rgba(255, 106, 26, .75); color: rgba(165,105,92,1); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-ri { color: rgba(165,98,30,1); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-rain.high .wd-ri { color: rgba(165,69,37,1); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-rt b { color: rgba(28,28,28,1); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-rt span { color: inherit; }
+html[data-theme="light"] body:has(.wd, .ms) .wd-rt em { color: rgba(28,28,28,1); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-rain .wd-bx { color: rgba(28,28,28,1); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-rain .wd-bx:hover { background: rgba(0,0,0,0.12); color: rgba(28,28,28,1); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-chip { border: 1px solid transparent; }
+html[data-theme="light"] body:has(.wd, .ms) .wd-chip.st-unconfirmed { border: 1px dashed rgba(0,0,0,0.45); color: rgba(28,28,28,1); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-chip.st-confirmed { background: var(--signal); color: #160e09; }
+html[data-theme="light"] body:has(.wd, .ms) .wd-chip.st-resolved { background: rgba(61,220,132,.16); border-color: rgba(61,220,132,.5); color: rgba(72,115,80,1); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-chip.st-disputed { background: rgba(0,0,0,0.08); color: rgba(66,66,66,1); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-chip.official { background: #fff; color: #14130f; }
+html[data-theme="light"] body:has(.wd, .ms) .wd-pin { border: 2px solid #fff; background: var(--signal); color: #160e09; }
+html[data-theme="light"] body:has(.wd, .ms) .wd-pin.st-unconfirmed { background: rgba(230,230,230,1); border: 2px dashed var(--signal); color: rgba(165,88,63,1); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-pin.st-resolved { background: rgba(232,232,232,1); border: 2px solid #3ddc84; color: rgba(79,112,82,1); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-pin.st-disputed { background: rgba(229,229,229,1); border: 2px dashed rgba(184,184,184,1); color: rgba(74,74,74,1); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-pin.mine { outline: 2px solid #fff; }
+html[data-theme="light"] body:has(.wd, .ms) .wd-pin .pin-n { background: #fff; color: #160e09; }
+html[data-theme="light"] body:has(.wd, .ms) .wd-pin .pin-n.ok { background: #3ddc84; }
+html[data-theme="light"] body:has(.wd, .ms) .wd-pin .pin-l { background: rgba(244,244,244,0.93); border: 1px solid rgba(0,0,0,0.16); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-pin .pin-l b { color: rgba(28,28,28,1); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-pin .pin-l small { color: rgba(55,55,55,1); }
+html[data-theme="light"] body:has(.wd, .ms) .wd .wd-todo { border: 1px solid rgba(255,106,26,.45); background: rgba(255,106,26,.07); }
+html[data-theme="light"] body:has(.wd, .ms) .wd .wd-todo-s { color: rgba(28,28,28,1); }
+html[data-theme="light"] body:has(.wd, .ms) .wd .wd-todo-s .wd-ic { color: var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) .wd .wd-todo-s .chev { border-right: 2px solid var(--mute); border-bottom: 2px solid var(--mute); }
+html[data-theme="light"] body:has(.wd, .ms) .wd .wd-todo-l li { color: rgba(28,28,28,1); }
+html[data-theme="light"] body:has(.wd, .ms) .wd .wd-todo-l li::marker { color: var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-rainnote { color: rgba(60,60,60,1); }
+html[data-theme="light"] body:has(.wd, .ms) .wd .wd-vote { border: 1px solid var(--line); background: rgba(0,0,0,0.035); }
+html[data-theme="light"] body:has(.wd, .ms) .vbtn { border: 1px solid var(--line-2); color: var(--text); }
+html[data-theme="light"] body:has(.wd, .ms) .vbtn:hover { border-color: var(--signal); }
+html[data-theme="light"] body:has(.wd, .ms) .vbtn.confirm.on { background: var(--signal); border-color: var(--signal); color: #160e09; }
+html[data-theme="light"] body:has(.wd, .ms) .vbtn.deny.on { background: rgba(0,0,0,0.16); border-color: #fff; }
+html[data-theme="light"] body:has(.wd, .ms) .wd .wd-vote-n { color: var(--mute); }
+html[data-theme="light"] body:has(.wd, .ms) .wd .wd-safe { border: 1px solid var(--line); background: rgba(0,0,0,0.035); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-wa > span { color: rgba(24,105,51,1); }
+html[data-theme="light"] body:has(.wd, .ms) .wd .sg-share { border: 1px solid var(--line); background: rgba(0,0,0,0.035); }
+html[data-theme="light"] body:has(.wd, .ms) .wd .sg-share:hover { background: rgba(37,211,102,.14); border-color: rgba(37,211,102,.5); }
+html[data-theme="light"] body:has(.wd, .ms) .wd .sg-share > span { color: rgba(24,105,51,1); }
+html[data-theme="light"] body:has(.wd, .ms) .wd .sg.done .sg-k { background: rgba(61,220,132,.2); color: rgba(72,115,80,1); }
+html[data-theme="light"] body:has(.wd, .ms) .wd .wd-sw-n { color: var(--mute); }
+html[data-theme="light"] body:has(.wd, .ms) .ms-msg.safe { border-left: 3px solid #3ddc84; }
+html[data-theme="light"] body:has(.wd, .ms) .ms-msg.safe .ms-text::before { background: #3ddc84; }
+
+/* theme toggle + emergency contacts */
+.wd-menu { max-height: calc(100% - 200px); overflow-y: auto; }
+.theme-tg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin: 6px 0; border-radius: 999px; background: var(--ink-3); }
+.theme-tg button { display: flex; justify-content: center; align-items: center; gap: 8px; height: 40px; border-radius: 999px; color: var(--mute); font-weight: 600; }
+.theme-tg button.on { background: var(--signal); color: #fff !important; }
+.wd-contacts { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 8px; font-weight: 600; color: var(--text); text-align: left; }
+.wd-contacts-i { display: flex; color: var(--signal); }
+.ec { position: fixed; inset: 0; z-index: 200; overflow-y: auto; background: var(--ink); color: var(--text); padding: calc(16px + var(--safe-t)) 16px calc(32px + var(--safe-b)); }
+.ec-in { max-width: 560px; margin: 0 auto; display: grid; gap: 12px; }
+.ec header { display: flex; align-items: center; gap: 10px; }
+.ec h1 { font-size: 1.5rem; }
+.ec-back { width: 44px; height: 44px; display: grid; place-items: center; color: var(--text); }
+.ec article { display: grid; gap: 8px; padding: 16px; border-radius: 16px; background: var(--ink-2); border: 1px solid var(--line); }
+.ec h2 { font-size: 1.05rem; }
+.ec p { color: var(--mute); font-size: .88rem; }
+.ec a { display: flex; justify-content: space-between; align-items: center; padding: 10px 10px 10px 14px; border-radius: 12px; background: var(--ink-3); color: var(--text); text-decoration: none; font-size: 1.15rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ec a b { padding: 8px 18px; border-radius: 999px; background: var(--signal); color: #fff; font-size: .9rem; }
+html[data-theme="light"] body:has(.wd, .ms) .ec :is(a b), html[data-theme="light"] body:has(.wd, .ms) .theme-tg button.on { color: #fff; }
+.theme-tg button.on, .ec a b { background: var(--signal) !important; color: #fff !important; }
+.theme-tg button.on span { color: #fff !important; }
+.ec h2 { text-transform: none; }

@@ -1,0 +1,35 @@
+/* SafeCali design tokens. Civic signage: warm ink, bone paper, one signal colour reserved for danger. */
+:root {
+  --ink: #0b0b0a;
+  --ink-2: #131311;
+  --ink-3: #1b1a17;
+  --ink-4: #26251f;
+  --paper: #efe9dc;
+  --paper-2: #e3dbc8;
+  --paper-ink: #14130f;
+
+  --signal: #ff4417;
+  --signal-deep: #d4300a;
+  --signal-soft: rgba(255, 68, 23, .14);
+  --amber: #ffc53d;
+  --ok: #3ddc84;
+  --ok-soft: rgba(61, 220, 132, .14);
+
+  --text: #efe9dc;
+  --mute: #9a9482;
+  --dim: #6c685a;
+  --line: rgba(239, 233, 220, .13);
+  --line-2: rgba(239, 233, 220, .28);
+
+  --f-display: "Big Shoulders Display", "Barlow Condensed", "Oswald", "Arial Narrow", Impact, sans-serif;
+  --f-serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --f-body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "DM Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --r: 4px;
+  --pad: clamp(18px, 4vw, 64px);
+  --ease: cubic-bezier(.19, 1, .22, 1);
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  box-sizing: border-box;
+}

@@ -1,9 +1,20 @@
-import './styles.css';
+import './styles/tokens.css';
+import './styles/base.css';
+import './styles/landing.css';
+import './styles/auth.css';
+import './styles/world.css';
+import './styles/clean-ui.css';
+import './styles/community.css';
+import './styles/shell.css';
+import './styles/trust.css';
+import './styles/theme.css';
 /* Theme: light unless the person picks dark. */
 let theme; try { theme = localStorage.getItem('safecali_theme'); } catch {}
 document.documentElement.dataset.theme = theme === 'dark' ? 'dark' : 'light';
 import { $, toast } from './lib/dom.js';
-import { renderLanding, createWorld, renderMessages } from './screens.js';
+import { renderLanding } from './screens/landing.js';
+import { createWorld } from './screens/world.js';
+import { renderMessages } from './screens/messages.js';
 import { locationPopup } from './lib/popup.js';
 import { initAvatars } from './lib/avatar.js';
 import { headline, isLive } from './lib/alerts.js';

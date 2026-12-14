@@ -10,6 +10,22 @@ SafeCali is a mobile-first safety and emergency web app for Calabar, Nigeria. An
 
 Designed and built by **Obase-Ottah Onem** and **Covenant Tandu**. Claude AI was used as a development tool.
 
+### AI tools used
+
+| Tool | What it was used for |
+|---|---|
+| Claude (Anthropic) | Fixing log in and password reset bugs, limiting log in attempts, removing filler text, redesigning the log in screen, light and dark mode, the Emergency contacts page, code organisation and documentation |
+
+### Built during the hackathon sprint
+
+Only work from the sprint is judged. These were added or changed on top of an existing version of SafeCali:
+
+- Log in and password reset fixes, and a limit on failed log in attempts
+- A redesigned log in / join screen and cleaner home page text
+- Light mode by default, with a Light / Dark selector
+- An Emergency contacts page with tap-to-call numbers
+- A rounded bottom bar and a simpler Messages header
+
 ## The problem
 
 When a flood, fire or landslide hits, the people closest to it need to know first. Warnings usually travel by word of mouth or busy group chats, and emergency numbers are scattered. SafeCali brings early warning, neighbour confirmation, safety steps and emergency contacts into one place.
@@ -181,7 +197,6 @@ All routes live under `/api/`. Everything except `register`, `login`, `forgot`, 
 - Updates use polling (signals every 15 s, friends every 6 s), not push. Users only get alerts while the app is open.
 - Signals show exact coordinates to people within 15 km. False alarms are handled by confirmations, rate limits and the moderator page, not a full moderation queue.
 - Photos and voice notes are stored as base64 in Postgres. Fine at demo scale; use object storage for production.
-- User log in has no attempt limit yet (the moderator log in does).
 - The home and log in pages are dark only.
 - Password reset needs a configured Resend account.
 
