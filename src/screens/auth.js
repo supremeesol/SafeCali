@@ -19,7 +19,7 @@ export function createAuth({ submit, forgot, reset, resetToken }) {
   const x = el('button', { class: 'x', type: 'button', 'aria-label': 'Close', onclick: () => close() });
   x.innerHTML = svg('close', 22);
 
-  const tabs = Object.keys(COPY).map(m => el('button', { class: 'seg', type: 'button', role: 'tab', 'data-mode': m, onclick: () => setMode(m) }, m === 'login' ? 'Log in' : 'Join'));
+  const tabs = ['login', 'register'].map(m => el('button', { class: 'seg', type: 'button', role: 'tab', 'data-mode': m, onclick: () => setMode(m) }, m === 'login' ? 'Log in' : 'Join'));
   const segs = el('div', { class: 'segs', role: 'tablist', 'aria-label': 'Log in or join' }, ...tabs);
 
   const u = el('input', { id: 'auth-user', placeholder: 'e.g. favour_ek', autocomplete: 'username', autocapitalize: 'none', spellcheck: 'false', maxlength: 20, required: true });
@@ -32,6 +32,7 @@ export function createAuth({ submit, forgot, reset, resetToken }) {
     eye.innerHTML = svg(show ? 'eyeoff' : 'eye', 20);
   } });
   eye.innerHTML = svg('eye', 20);
+  const hidePass = () => { p.type = 'password'; eye.setAttribute('aria-label', 'Show password'); eye.innerHTML = svg('eye', 20); };
 
   const userLabel = el('label', { for: 'auth-user', class: 'k' }, 'Username');
   const err = el('p', { class: 'ferr', role: 'alert', hidden: true });
@@ -92,7 +93,7 @@ export function createAuth({ submit, forgot, reset, resetToken }) {
     p.autocomplete = m === 'login' ? 'current-password' : 'new-password';
     userLabel.textContent = m === 'login' ? 'Username or email' : 'Username';
     u.maxLength = m === 'login' ? 254 : 20;
-    err.hidden = true; done.hidden = true; form.hidden = false; go.disabled = false;
+    err.hidden = true; done.hidden = true; form.hidden = false; go.disabled = false; hidePass();
     // which fields each screen needs
     fUser.hidden = m === 'forgot' || m === 'reset';
     fEmail.hidden = m === 'login' || m === 'reset';
@@ -101,7 +102,7 @@ export function createAuth({ submit, forgot, reset, resetToken }) {
     if (m === 'reset') p.autocomplete = 'new-password';
     segs.hidden = m === 'forgot' || m === 'reset';
     forgotLink.hidden = m !== 'login';
-    backLink.hidden = m !== 'forgot';
+    backLink.hidden = m !== 'forgot' && m !== 'reset';
     u.required = !fUser.hidden; em.required = !fEmail.hidden; p.required = !fPass.hidden;
   }
   /* after "Send reset link": a confirmation that does not reveal whether the email has an account */
