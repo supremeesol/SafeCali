@@ -94,9 +94,9 @@ When a flood, fire or landslide hits, the people closest to it need to know firs
 | API | One serverless handler, `api/[...path].js` |
 | Database | Neon Postgres via `@neondatabase/serverless` (tables are created on first request) |
 | Auth | Username or email + password, scrypt hashing, HMAC-signed 30-day tokens |
-| Hosting | Vercel (`vercel.json`) or Cloudflare Workers (`worker.js` + `wrangler.jsonc`) |
+| Hosting | Vercel (`vercel.json`) |
 
-The same API file runs on both Vercel and Cloudflare Workers. `worker.js` adapts a Workers `Request` into the Node-style `req`/`res` the handler expects.
+The whole API is one Vercel serverless function (`api/[...path].js`).
 
 ---
 
@@ -148,9 +148,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
 
 **Vercel**: import the repo, set `DATABASE_URL` and `AUTH_SECRET`, deploy. `vercel.json` builds with Vite and rewrites non-API routes to `index.html`.
 
-**Cloudflare Workers**: `npm run build`, then `npx wrangler deploy`. Set the same two values as Worker secrets. `/api/*` runs the Worker first; everything else is served from `dist/` as a single-page app.
-
-> Geolocation only works on HTTPS (or localhost). Both hosts provide HTTPS by default.
+> Geolocation only works on HTTPS (or localhost). Vercel provides HTTPS by default.
 
 ---
 
@@ -158,7 +156,6 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
 
 ```
 api/[...path].js      All API routes + schema setup
-worker.js             Cloudflare Workers adapter
 src/main.js           App state, auth, polling, location sharing
 src/screens.js        Landing, auth, map and messages screens
 src/lib/              slide button, voice notes, geo, emergency numbers, photos, avatars, icons

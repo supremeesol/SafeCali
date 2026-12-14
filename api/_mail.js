@@ -1,4 +1,4 @@
-/* Email via Resend (https://resend.com). Plain fetch, no SDK, so it runs on Vercel and Cloudflare Workers.
+/* Email via Resend (https://resend.com). Plain fetch, no SDK, so it runs as a Vercel function.
    The leading underscore keeps Vercel from treating this file as an API route.
    Env: RESEND_API_KEY (required to send), MAIL_FROM (e.g. "SafeCali <hello@yourdomain.com>"), APP_URL (e.g. https://safecali.app). */
 

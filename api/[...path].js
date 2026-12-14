@@ -2,7 +2,7 @@ const { neon } = require('@neondatabase/serverless');
 const crypto = require('crypto');
 const { sendMail, welcomeEmail, resetEmail, changedEmail } = require('./_mail.js');
 
-/* Env is read lazily so the same file runs on Vercel (env at load) and Cloudflare Workers (env arrives per request). */
+/* Env is read lazily, so a missing value returns a clear error instead of crashing on load. */
 let db;
 const sql = (...a) => (db ||= neon(process.env.DATABASE_URL || 'postgres://x:x@localhost/x'))(...a);
 const secret = () => process.env.AUTH_SECRET || '';
@@ -86,7 +86,7 @@ module.exports = async (req, res) => {
         return send(200, { token: sign({ id: r[0].id, exp: Date.now() + 30 * 864e5 }) });
       }
       // Slow down password guessing: failed tries are counted per IP address, and per account from that address.
-      const ip = str(String(req.headers['x-forwarded-for'] || req.headers['cf-connecting-ip'] || 'local').split(',')[0], 64);
+      const ip = str(String(req.headers['x-forwarded-for'] || 'local').split(',')[0], 64);
       const who = `login:${ip}:`, key = who + u;
       const tries = (await sql`select count(*) filter (where ip=${key})::int as account, count(*)::int as total from mod_tries where starts_with(ip, ${who}) and at > now() - interval '15 minutes'`)[0];
       if (tries.account >= 8 || tries.total >= 40) return send(429, { error: 'Too many attempts. Try again in 15 minutes.' });
@@ -130,7 +130,7 @@ module.exports = async (req, res) => {
     if (m === 'POST' && route === 'mod/login') {
       const want = process.env.MOD_PASSWORD || '';
       if (!want) return send(503, { error: 'Moderator access is not set up on this server.' });
-      const ip = str(String(req.headers['x-forwarded-for'] || req.headers['cf-connecting-ip'] || 'local').split(',')[0], 64);
+      const ip = str(String(req.headers['x-forwarded-for'] || 'local').split(',')[0], 64);
       if ((await sql`select count(*)::int as n from mod_tries where ip=${ip} and at > now() - interval '15 minutes'`)[0].n >= 8) return send(429, { error: 'Too many attempts. Try again in 15 minutes.' });
       const d = s => crypto.createHash('sha256').update(String(s)).digest();
       if (!crypto.timingSafeEqual(d(b.password || ''), d(want))) { await sql`insert into mod_tries(ip) values(${ip})`; return send(401, { error: 'Wrong password' }); }
