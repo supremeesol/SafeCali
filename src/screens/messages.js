@@ -29,13 +29,12 @@ const dayLabel = d => {
 
 /* Returns a cleanup function that releases the microphone and any playing audio. */
 export function renderMessages(ctx, tab = 'chats') {
-  const { S, api, every, refreshFriends, startShare, stopShare, showWorld, logout } = ctx;
+  const { S, api, every, refreshFriends, startShare, stopShare, showWorld } = ctx;
   let msgs, headStatus, headAv, profDraw = null, profEl = null, offAway = () => {}, poll = async () => {}, dropRecording = () => {};
 
   const header = el('header', { class: 'ms-head' },
     iconBtn('back', 'Back to the map', () => showWorld()),
-    el('h1', { class: 'ms-who' }, 'Messages', el('small', {}, '@' + S.me.username)),
-    iconBtn('logout', 'Log out', logout));
+    el('h1', { class: 'ms-who' }, 'Messages', el('small', {}, '@' + S.me.username)));
 
   const tabs = { chats: el('button', { type: 'button', role: 'tab', onclick: () => setTab('chats') }), people: el('button', { type: 'button', role: 'tab', onclick: () => setTab('people') }) }; // the 'people' tab is labelled Friends
   const chatList = el('div', { class: 'ms-scroll' });

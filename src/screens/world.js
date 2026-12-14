@@ -603,6 +603,10 @@ export function createWorld(ctx) {
             S.me.avatar_id ? el('button', { type: 'button', class: 'link', onclick: () => setPhoto(null) }, 'Remove') : null))),
       el('label', { class: 'wd-sw' }, el('span', {}, 'Share my location with friends', el('small', { class: 'wd-sw-n' }, 'Off until you turn it on. Only friends can see it.')), share),
       el('label', { class: 'wd-sw' }, el('span', {}, 'Show emergency alerts'), al),
+      el('label', { class: 'wd-sw' }, el('span', {}, 'Light mode'), el('input', { type: 'checkbox', class: 'tgl', role: 'switch', checked: document.documentElement.dataset.theme === 'light', onchange: e => {
+        const t = e.target.checked ? 'light' : 'dark'; document.documentElement.dataset.theme = t;
+        try { localStorage.setItem('safecali_theme', t); } catch {}
+      } })),
       html('span', 'wd-menu-call', `<a href="tel:112">${svg('phone', 16, 2)}<span>Call 112</span></a>`),
       el('button', { class: 'wd-lo', type: 'button', onclick: ctx.logout }, 'Log out'));
   }
