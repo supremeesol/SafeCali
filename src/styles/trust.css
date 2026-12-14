@@ -114,8 +114,9 @@
 .ms-msg.safe .ms-text::before { content: ""; display: inline-block; width: .55em; height: .55em; margin-right: .55em; border-radius: 50%; background: #3ddc84; }
 
 /* ---- forgot / reset password ---- */
-.auth-card .auth-forgot { justify-self: start; margin-top: -8px; padding: 0; background: none; border: 0; color: #6a6655; font: 600 .9rem/1.2 var(--f-body); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
-.auth-card .auth-forgot:hover { color: var(--signal-deep); }
+.auth-card .auth-forgot { justify-self: start; margin-top: -8px; padding: 0; background: none; border: 0; color: #a3a5a7; font: 600 .9rem/1.2 var(--f-body); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.auth-card .auth-forgot:hover { color: #ff9a67; }
+.auth-card .seg:not(.on):not(:hover) { color: #a3a5a7; }
 .auth-done { display: grid; gap: 14px; padding: 18px; border-radius: 14px; background: rgba(255,106,26,.08); border: 1px solid rgba(255,106,26,.3); }
-.auth-done .fnote { font-size: .95rem; color: #3a372f; }
+.auth-done .fnote { font-size: .95rem; color: #f4f2ee; }
 .auth-done .auth-forgot { margin-top: 0; }
