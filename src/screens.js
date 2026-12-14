@@ -7,7 +7,7 @@ import { slideButton } from './lib/slide.js';
 import { locationPopup } from './lib/popup.js';
 import { avatarEl, squareJpeg } from './lib/avatar.js';
 import { geocode } from './lib/geo.js';
-import { emergencyNumbers } from './lib/emergency.js';
+import { emergencyNumbers, EMERGENCY_NUMBERS } from './lib/emergency.js';
 import { KINDS, STATUS, RADIUS_KM, CONFIRM_AT, kindName, kindIcon, headline, reported, isLive, sourceLine, pinLine, shareUrl } from './lib/alerts.js';
 import { guideNode } from './lib/guidance.js';
 import { rainRisk } from './lib/rain.js';
@@ -813,6 +813,31 @@ export function createWorld(ctx) {
       toast(data ? 'Profile photo updated.' : 'Profile photo removed.');
     } catch (x) { toast(x.message); }
   }
+  function themeToggle() {
+    const root = document.documentElement;
+    const box = el('div', { class: 'theme-tg', role: 'group', 'aria-label': 'Theme' });
+    const icons = { light: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/>', dark: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>' };
+    const draw = () => box.replaceChildren(...['light', 'dark'].map(t => {
+      const btn = html('button', root.dataset.theme === t ? 'on' : '', `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">${icons[t]}</svg><span>${t === 'light' ? 'Light' : 'Dark'}</span>`);
+      btn.type = 'button'; btn.setAttribute('aria-pressed', root.dataset.theme === t);
+      btn.addEventListener('click', e => { e.stopPropagation(); root.dataset.theme = t; try { localStorage.setItem('safecali_theme', t); } catch {} draw(); });
+      return btn;
+    }));
+    draw();
+    return box;
+  }
+  function openContacts() {
+    toggleMenu(false);
+    const back = html('button', 'ec-back', svg('back', 22));
+    back.type = 'button'; back.setAttribute('aria-label', 'Back');
+    const page = el('section', { class: 'ec', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Emergency contacts', onkeydown: e => { if (e.key === 'Escape') page.remove(); } },
+      el('div', { class: 'ec-in' },
+        el('header', {}, back, el('h1', {}, 'Emergency contacts')),
+        ...EMERGENCY_NUMBERS.map(g => el('article', {}, el('h2', {}, g.name), el('p', {}, g.note),
+          ...g.nums.map(n => el('a', { href: 'tel:' + n }, el('span', {}, n.length === 11 ? `${n.slice(0, 4)} ${n.slice(4, 7)} ${n.slice(7)}` : n), el('b', {}, 'Call')))))));
+    back.addEventListener('click', () => page.remove());
+    node.append(page); back.focus();
+  }
   function drawMenu() {
     const share = el('input', { type: 'checkbox', class: 'tgl', role: 'switch', checked: S.watch != null, onchange: e => { e.target.checked ? ctx.startShare() : ctx.stopShare(true); } });
     S.shareBox = share;
@@ -825,11 +850,8 @@ export function createWorld(ctx) {
             S.me.avatar_id ? el('button', { type: 'button', class: 'link', onclick: () => setPhoto(null) }, 'Remove') : null))),
       el('label', { class: 'wd-sw' }, el('span', {}, 'Share my location with friends', el('small', { class: 'wd-sw-n' }, 'Off until you turn it on. Only friends can see it.')), share),
       el('label', { class: 'wd-sw' }, el('span', {}, 'Show emergency alerts'), al),
-      el('label', { class: 'wd-sw' }, el('span', {}, 'Light mode'), el('input', { type: 'checkbox', class: 'tgl', role: 'switch', checked: document.documentElement.dataset.theme === 'light', onchange: e => {
-        const t = e.target.checked ? 'light' : 'dark'; document.documentElement.dataset.theme = t;
-        try { localStorage.setItem('safecali_theme', t); } catch {}
-      } })),
-      html('span', 'wd-menu-call', `<a href="tel:112">${svg('phone', 16, 2)}<span>Call 112</span></a>`),
+      themeToggle(),
+      el('button', { class: 'wd-contacts', type: 'button', onclick: openContacts }, html('span', 'wd-contacts-i', svg('phone', 18, 2)), 'Emergency contacts'),
       el('button', { class: 'wd-lo', type: 'button', onclick: ctx.logout }, 'Log out'));
   }
   function toggleMenu(force) {

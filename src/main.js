@@ -1,8 +1,7 @@
 import './styles.css';
-/* Theme: follows the phone's setting until the person uses the Light mode toggle. */
-const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
-const applyTheme = () => { let t; try { t = localStorage.getItem('safecali_theme'); } catch {} document.documentElement.dataset.theme = t || (systemDark.matches ? 'dark' : 'light'); };
-applyTheme(); systemDark.addEventListener?.('change', applyTheme);
+/* Theme: light unless the person picks dark. */
+let theme; try { theme = localStorage.getItem('safecali_theme'); } catch {}
+document.documentElement.dataset.theme = theme === 'dark' ? 'dark' : 'light';
 import { $, toast } from './lib/dom.js';
 import { renderLanding, createWorld, renderMessages } from './screens.js';
 import { locationPopup } from './lib/popup.js';
