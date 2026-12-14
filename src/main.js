@@ -24,12 +24,14 @@ const every = (f, ms) => S.timers.push(setInterval(f, ms));
 const clearTimers = () => { S.timers.forEach(clearInterval); S.timers = []; };
 
 const GENERIC = 'Something went wrong. Please try again.';
+const PUBLIC = ['login', 'register', 'forgot', 'reset']; // no token sent, and a 401 here is not an expired session
 async function api(path, method = 'GET', body) {
+  const token = PUBLIC.includes(path) ? null : S.token;
   let r;
-  try { r = await fetch('/api/' + path.replace(/^(friends|location|alerts)\//, '$1-'), { method, headers: { 'Content-Type': 'application/json', ...(S.token ? { Authorization: 'Bearer ' + S.token } : {}) }, body: body ? JSON.stringify(body) : undefined }); }
+  try { r = await fetch('/api/' + path.replace(/^(friends|location|alerts)\//, '$1-'), { method, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: body ? JSON.stringify(body) : undefined }); }
   catch (e) { console.warn('[api] network', path, e); throw new Error('Could not connect. Check your internet and try again.'); }
   let d = {}; try { d = await r.json(); } catch { if (!r.ok) console.error('[api] non-JSON reply', r.status, path); }
-  if (r.status === 401 && S.token) { logout(); throw new Error('Session ended. Log in again.'); }
+  if (r.status === 401 && token) { logout(); throw new Error('Session ended. Log in again.'); }
   if (!r.ok) {
     if (r.status >= 500 || !d.error) { console.error('[api] error', r.status, path, d.error || ''); throw new Error(GENERIC); }
     throw new Error(d.error);
@@ -56,8 +58,8 @@ const renderAuth = () => renderLanding({
 } });
 
 async function boot() {
-  if (!S.token) return renderAuth();
-  try { S.me = await api('me'); } catch { return renderAuth(); }
+  if (!S.token || RESET) return renderAuth(); // a reset link wins over a saved session
+  try { S.me = await api('me'); } catch (e) { renderAuth(); return toast(e.message); }
   refreshFriends(); clearInterval(S.fi); S.fi = setInterval(refreshFriends, 6000);
   showWorld();
   if (S.me.share_loc) startShare();
