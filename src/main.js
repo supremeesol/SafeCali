@@ -7,6 +7,8 @@ import './styles/clean-ui.css';
 import './styles/community.css';
 import './styles/shell.css';
 import './styles/trust.css';
+import './styles/theme.css';
+try { document.documentElement.dataset.theme = localStorage.getItem('safecali_theme') || 'dark'; } catch {}
 import { $, toast } from './lib/dom.js';
 import { renderLanding } from './screens/landing.js';
 import { createWorld } from './screens/world.js';
