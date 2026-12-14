@@ -6,6 +6,22 @@ SafeCali is a mobile-first safety and emergency web app for Calabar, Nigeria. An
 
 > SafeCali does not replace emergency services. It sits next to them: every signal screen keeps one-tap access to **112** and the local Calabar emergency numbers.
 
+## Team
+
+Designed and built by **Obase-Ottah Onem** and **Covenant Tandu**. Claude AI was used as a development tool.
+
+## The problem
+
+When a flood, fire or landslide hits, the people closest to it need to know first. Warnings usually travel by word of mouth or busy group chats, and emergency numbers are scattered. SafeCali brings early warning, neighbour confirmation, safety steps and emergency contacts into one place.
+
+## Try it in two minutes
+
+1. Create an account and allow location access.
+2. Tap **SOS**, choose what is happening and slide to send.
+3. From a second account nearby, open the signal and tap **I can confirm**.
+4. Add each other as friends in **Messages** and start a chat.
+5. Tap your profile photo to switch Light / Dark or open **Emergency contacts**.
+
 ---
 
 ## Features
@@ -44,7 +60,11 @@ SafeCali is a mobile-first safety and emergency web app for Calabar, Nigeria. An
 - Blocked users cannot find, add or message you.
 - Alert photos are only served to the sender, or while the alert is active (within 6 hours).
 
+**Appearance**
+- The app opens in light mode, with a Light / Dark selector in the profile menu.
+
 **Emergency numbers**
+- A dedicated **Emergency contacts** page in the profile menu.
 - Built-in tap-to-call list: 112, Cross River Police Control Room, Police Complaint Response Unit, Cross River State Fire Service, FRSC (122), UCTH A&E, General Hospital Calabar A&E.
 
 ---
@@ -53,7 +73,7 @@ SafeCali is a mobile-first safety and emergency web app for Calabar, Nigeria. An
 
 | Layer | Choice |
 |---|---|
-| Frontend | Vite, vanilla JavaScript modules, hand-written CSS (design tokens in `src/styles/tokens.css`) |
+| Frontend | Vite, vanilla JavaScript modules, hand-written CSS (`src/styles.css`) |
 | Map | `maplibre-gl` + OpenFreeMap |
 | API | One serverless handler, `api/[...path].js` |
 | Database | Neon Postgres via `@neondatabase/serverless` (tables are created on first request) |
@@ -124,16 +144,16 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
 api/[...path].js      All API routes + schema setup
 worker.js             Cloudflare Workers adapter
 src/main.js           App state, auth, polling, location sharing
-src/screens/          landing, auth, world (map), messages
+src/screens.js        Landing, auth, map and messages screens
 src/lib/              slide button, voice notes, geo, emergency numbers, photos, avatars, icons
-src/styles/           tokens + per-screen CSS
+src/styles.css        All styling, including light mode
 public/               icons, logo, fallback map
 scripts/              dev server, env check
 ```
 
 ## API overview
 
-All routes live under `/api/`. Everything except `register` and `login` requires `Authorization: Bearer <token>`.
+All routes live under `/api/`. Everything except `register`, `login`, `forgot`, `reset` and `mod-login` requires `Authorization: Bearer <token>`.
 
 | Route | Method | Purpose |
 |---|---|---|
@@ -161,8 +181,14 @@ All routes live under `/api/`. Everything except `register` and `login` requires
 - Updates use polling (signals every 15 s, friends every 6 s), not push. Users only get alerts while the app is open.
 - Signals show exact coordinates to people within 15 km. False alarms are handled by confirmations, rate limits and the moderator page, not a full moderation queue.
 - Photos and voice notes are stored as base64 in Postgres. Fine at demo scale; use object storage for production.
-- Passwords must be at least 6 characters and there is no password reset yet.
+- User log in has no attempt limit yet (the moderator log in does).
+- The home and log in pages are dark only.
+- Password reset needs a configured Resend account.
 
-## License
+## Acknowledgements
 
-Add a license of your choice before publishing.
+Map data © OpenStreetMap contributors. Map tiles by OpenFreeMap, rendering by MapLibre, weather by Open-Meteo.
+
+---
+
+Made in Calabar, Nigeria by Obase-Ottah Onem and Covenant Tandu.
