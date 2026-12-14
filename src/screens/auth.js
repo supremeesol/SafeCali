@@ -3,17 +3,16 @@ import { el } from '../lib/dom.js';
 import { svg, brandHtml } from '../lib/icons.js';
 
 const COPY = {
-  login: { n: '01', title: 'Log in.', sub: 'Pick up where you left off.', cta: 'Log in' },
-  register: { n: '02', title: 'Join SafeCali.', sub: 'Create an account in a few seconds. A valid email is required.', cta: 'Create account' },
-  forgot: { n: '03', title: 'Reset it.', sub: 'Enter the email on your account and we will send you a reset link.', cta: 'Send reset link' },
-  reset: { n: '04', title: 'New password.', sub: 'Choose a new password for your account.', cta: 'Save and log in' }
+  login: { title: 'Log in.', cta: 'Log in' },
+  register: { title: 'Join SafeCali.', cta: 'Create account' },
+  forgot: { title: 'Reset it.', sub: 'Enter your email to get a reset link.', cta: 'Send reset link' },
+  reset: { title: 'New password.', cta: 'Save and log in' }
 };
 
 /** `submit(mode, username, password, email)`, `forgot(email)` and `reset(token, password)` must resolve on success and throw an Error with a readable message on failure. */
 export function createAuth({ submit, forgot, reset, resetToken }) {
   let mode = 'login', opener = null;
 
-  const num = el('span', { class: 'k' });
   const title = el('h2', { id: 'auth-title' });
   const sub = el('p', { class: 'auth-sub' });
   const x = el('button', { class: 'x', type: 'button', 'aria-label': 'Close', onclick: () => close() });
@@ -36,12 +35,11 @@ export function createAuth({ submit, forgot, reset, resetToken }) {
 
   const userLabel = el('label', { for: 'auth-user', class: 'k' }, 'Username');
   const err = el('p', { class: 'ferr', role: 'alert', hidden: true });
-  const hint = el('p', { class: 'fnote only-reg' }, 'Username: 3 to 20 letters, numbers or underscores. Password: at least 6 characters. We email you a welcome message, and use your email only for your account and password resets.');
   const go = el('button', { class: 'btn ink block', type: 'submit' });
 
   const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   const fUser = el('div', { class: 'field' }, userLabel, u);
-  const emLabel = el('label', { for: 'auth-email', class: 'k' }, 'Email (required)');
+  const emLabel = el('label', { for: 'auth-email', class: 'k' }, 'Email');
   const fEmail = el('div', { class: 'field' }, emLabel, em);
   const passLabel = el('label', { for: 'auth-pass', class: 'k' }, 'Password');
   const fPass = el('div', { class: 'field' }, passLabel, el('div', { class: 'ctl' }, p, eye));
@@ -70,12 +68,11 @@ export function createAuth({ submit, forgot, reset, resetToken }) {
     catch (ex) { err.textContent = ex.message; err.hidden = false; go.disabled = false; }
   } },
     fUser, fEmail, fPass,
-    forgotLink, err, hint, go, backLink);
+    forgotLink, err, go, backLink);
 
-  const extra = el('small', { class: 'auth-extra only-reg' }, 'Location sharing starts off. You decide who sees you, and when.');
 
   const done = el('div', { class: 'auth-done', hidden: true });
-  const card = el('div', { class: 'auth-card is-login' }, el('div', { class: 'auth-top' }, num, x), title, sub, segs, form, done, extra);
+  const card = el('div', { class: 'auth-card is-login' }, x, title, sub, segs, form, done);
 
   const art = el('div', { class: 'auth-art', 'aria-hidden': 'true' });
   art.innerHTML = `<span class="brand">${brandHtml(30)}</span><i class="ar a1"></i><i class="ar a2"></i><i class="ar a3"></i><p>Someone nearby<br>is <em>listening.</em></p><small class="k">Does not replace emergency services. Call 112.</small>`;
@@ -87,7 +84,7 @@ export function createAuth({ submit, forgot, reset, resetToken }) {
   function setMode(m) {
     mode = m;
     const c = COPY[m];
-    num.textContent = `Access / ${c.n}`; title.textContent = c.title; sub.textContent = c.sub; go.textContent = c.cta;
+    title.textContent = c.title; sub.textContent = c.sub || ''; sub.hidden = !c.sub; go.textContent = c.cta;
     card.className = 'auth-card ' + (m === 'register' ? 'is-reg' : 'is-login');
     tabs.forEach(t => { const on = t.dataset.mode === m; t.classList.toggle('on', on); t.setAttribute('aria-selected', on); });
     p.autocomplete = m === 'login' ? 'current-password' : 'new-password';

@@ -39,49 +39,43 @@ export function renderLanding({ submit, forgot, reset, resetToken }) {
 
       <section class="lp-hero">
         <div class="lp-hin">
-          <p class="lp-hey">Hey Calabar,</p>
           <h1 class="lp-h1">One signal.<br>The whole<br>city <mark>hears.</mark></h1>
           <p class="lp-tagh">In 2026, floods, landslides and fires cost lives in Calabar. SafeCali gives early warning, confirmed reports, and clear steps to take.</p>
-          <div class="lp-cta">${pill('', 'Join SafeCali', 'register')}<p class="lp-member">Already a member? <button type="button" data-m="login">Log in</button></p></div>
+          <div class="lp-cta">${pill('', 'Join SafeCali', 'register')}</div>
         </div>
-        <ul class="lp-quick" aria-label="What you can do">${QUICK.map(([n, t]) => `<li><span class="k">#${n}</span>${t}</li>`).join('')}</ul>
+        <ul class="lp-quick" aria-label="What you can do">${QUICK.map(([n, t]) => `<li>${t}</li>`).join('')}</ul>
       </section>
 
       <section class="lp-ticker" aria-label="Kinds of signal">
-        <p class="lp-tlabel">Signals people raise on SafeCali</p>
         <div class="lp-tview"><div class="lp-track" data-track>${chips}${chips}${chips}${chips}</div></div>
       </section>
 
       <section class="lp-sec" id="how">
         <div class="lp-shead">
           <div>
-            <p class="lp-label" data-r>How it works</p>
             <h2 class="lp-h2" data-r>Raise it. Share it. Stay connected.</h2>
           </div>
           <div class="lp-side" data-r>
             <p class="lp-lede">Raise a signal and people within 15 km see it on the live map, confirm it, and know what to do.</p>
-            <p class="lp-mute">Built so nothing has to be learned in the middle of a crisis.</p>
             ${pill('acc', 'Join SafeCali', 'register')}
           </div>
         </div>
-        <ol class="lp-steps">${STEPS.map(([n, t, p, tag]) => `<li class="step" data-r><span class="n">${n}</span><h3>${t}</h3><p>${p}</p><span class="tg">${tag}</span></li>`).join('')}</ol>
+        <ol class="lp-steps">${STEPS.map(([n, t, p, tag]) => `<li class="step" data-r><h3>${t}</h3><p>${p}</p></li>`).join('')}</ol>
       </section>
 
       <section class="lp-sec alt" id="features">
         <div class="lp-split">
           <div class="lp-split-l" data-r>
-            <p class="lp-label">What is inside</p>
             <h2 class="lp-h2">Built for the worst day</h2>
             <p class="lp-lede">One map. Seven kinds of signal, floods and landslides first. You stay in control of who sees you, and when.</p>
           </div>
-          <ul class="lp-flist">${FEATS.map(([i, t, p], n) => `<li data-r><span class="fi">${svg(i, 22, 1.7)}</span><div><h3>${t}</h3><p>${p}</p></div><span class="fn">#0${n + 1}</span></li>`).join('')}</ul>
+          <ul class="lp-flist">${FEATS.map(([i, t, p], n) => `<li data-r><span class="fi">${svg(i, 22, 1.7)}</span><div><h3>${t}</h3><p>${p}</p></div></li>`).join('')}</ul>
         </div>
       </section>
 
       <section class="lp-sec tight" id="join">
         <div class="lp-end" data-r>
           <h2 class="lp-giant">Be the signal.</h2>
-          <p class="lp-endp">Free to join. Location sharing stays off until you switch it on.</p>
           ${pill('dark', 'Join SafeCali', 'register')}
         </div>
       </section>
