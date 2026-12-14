@@ -4,10 +4,8 @@ const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
 const applyTheme = () => { let t; try { t = localStorage.getItem('safecali_theme'); } catch {} document.documentElement.dataset.theme = t || (systemDark.matches ? 'dark' : 'light'); };
 applyTheme(); systemDark.addEventListener?.('change', applyTheme);
 import { $, toast } from './lib/dom.js';
-import { renderLanding } from './screens/landing.js';
-import { createWorld } from './screens/world.js';
+import { renderLanding, createWorld, renderMessages } from './screens.js';
 import { locationPopup } from './lib/popup.js';
-import { renderMessages } from './screens/messages.js';
 import { initAvatars } from './lib/avatar.js';
 import { headline, isLive } from './lib/alerts.js';
 
