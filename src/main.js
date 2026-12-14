@@ -1,14 +1,8 @@
-import './styles/tokens.css';
-import './styles/base.css';
-import './styles/landing.css';
-import './styles/auth.css';
-import './styles/world.css';
-import './styles/clean-ui.css';
-import './styles/community.css';
-import './styles/shell.css';
-import './styles/trust.css';
-import './styles/theme.css';
-try { document.documentElement.dataset.theme = localStorage.getItem('safecali_theme') || 'dark'; } catch {}
+import './styles.css';
+/* Theme: follows the phone's setting until the person uses the Light mode toggle. */
+const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+const applyTheme = () => { let t; try { t = localStorage.getItem('safecali_theme'); } catch {} document.documentElement.dataset.theme = t || (systemDark.matches ? 'dark' : 'light'); };
+applyTheme(); systemDark.addEventListener?.('change', applyTheme);
 import { $, toast } from './lib/dom.js';
 import { renderLanding } from './screens/landing.js';
 import { createWorld } from './screens/world.js';
