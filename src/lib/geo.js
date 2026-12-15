@@ -2,7 +2,7 @@
 const cache = new Map();
 let queue = Promise.resolve();
 const fetchOne = p => queue = queue.catch(() => {}).then(async () => {
-  const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=17&accept-language=en&lat=${p.lat}&lon=${p.lng}`);
+  const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=18&accept-language=en&lat=${p.lat}&lon=${p.lng}`);
   await new Promise(res => setTimeout(res, 1100));
   return r.ok ? r.json() : null;
 });
@@ -26,3 +26,10 @@ export async function geocode(p) {
     return g;
   } catch { return null; }
 }
+
+/* Distance in metres between two {lat, lng} points. */
+export const distM = (a, b) => {
+  const R = 6371000, r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLng = (b.lng - a.lng) * r;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+};

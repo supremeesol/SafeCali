@@ -471,3 +471,32 @@ html[data-theme="light"] body:has(.wd, .ms) .ec :is(a b), html[data-theme="light
 .theme-tg button.on, .ec a b { background: var(--signal) !important; color: #fff !important; }
 .theme-tg button.on span { color: #fff !important; }
 .ec h2 { text-transform: none; }
+
+/* ---- light mode fixes: "you" marker and Status/Friends readouts (kept last so they win the cascade) ---- */
+html[data-theme="light"] body:has(.wd, .ms) .wd-you i { background: #1a73e8; border: 3px solid #fff; box-shadow: 0 0 0 1px rgba(26, 115, 232, .5), 0 2px 8px rgba(0, 0, 0, .35); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-you::before, html[data-theme="light"] body:has(.wd, .ms) .wd-you::after { border: 1px solid rgba(26, 115, 232, .6); background: rgba(26, 115, 232, .16); }
+html[data-theme="light"] body:has(.wd, .ms) .wd-you b { background: #1a73e8; color: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .3); }
+
+html[data-theme="light"] body:has(.wd, .ms) .wd .wd-safety b, html[data-theme="light"] body:has(.wd, .ms) .wd .wd-live.on b { color: #14703d; }
+html[data-theme="light"] body:has(.wd, .ms) .wd .wd-safety .d { background: #1f9d57; color: #1f9d57; }
+html[data-theme="light"] body:has(.wd, .ms) .wd .wd-safety.warn { background: #c92c08; border-left-color: #c92c08; }
+html[data-theme="light"] body:has(.wd, .ms) .wd .wd-safety.warn .k, html[data-theme="light"] body:has(.wd, .ms) .wd .wd-safety.warn b { color: #fff; }
+html[data-theme="light"] body:has(.wd, .ms) .wd .wd-safety.warn .d { background: #fff; color: #fff; }
+
+/* ---- account menu: Log out always visible, and the profile button looks tappable ---- */
+.wd .wd-menu[data-menu]:not([hidden]) { display: flex; flex-direction: column; gap: 0; overflow: hidden; max-height: calc(100dvh - 150px); }
+.wd-menu[data-menu] .wd-mbody { display: grid; gap: 2px; align-content: start; min-height: 0; overflow-y: auto; overscroll-behavior: contain; flex: 1 1 auto; }
+.wd-menu[data-menu] .wd-mfoot { display: grid; gap: 2px; flex: none; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line-2); }
+.wd-menu[data-menu] .wd-mfoot .wd-contacts, .wd-menu[data-menu] .wd-mfoot .wd-lo { min-height: 44px; }
+
+.wd .wd-me { position: relative; overflow: visible; cursor: pointer; box-shadow: 0 0 0 2px var(--signal); }
+.wd .wd-me:hover { box-shadow: 0 0 0 3px var(--signal); }
+.wd .wd-me[aria-expanded="true"] { box-shadow: 0 0 0 3px var(--signal-deep); }
+.wd-me-c { position: absolute; right: -4px; bottom: -4px; width: 18px; height: 18px; display: grid; place-items: center; border-radius: 50%; background: var(--signal-deep); color: #fff; border: 2px solid var(--ink); pointer-events: none; transition: rotate .2s; }
+.wd-me[aria-expanded="true"] .wd-me-c { rotate: 180deg; }
+
+.wd-hint { position: fixed; z-index: 25; max-width: 230px; padding: 12px 14px; display: grid; gap: 3px; text-align: left; border-radius: 12px; background: #1c1f23; color: #fff; box-shadow: 0 12px 34px rgba(0, 0, 0, .35); animation: hintIn .35s ease-out; }
+.wd-hint::before { content: ""; position: absolute; top: -6px; right: 20px; width: 12px; height: 12px; rotate: 45deg; background: #1c1f23; }
+.wd-hint b { font: 700 .9rem/1.2 var(--f-body); }
+.wd-hint span { font: 400 .82rem/1.35 var(--f-body); color: rgba(255, 255, 255, .82); }
+@keyframes hintIn { from { opacity: 0; translate: 0 -6px; } to { opacity: 1; translate: 0 0; } }

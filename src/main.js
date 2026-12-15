@@ -16,13 +16,14 @@ import { renderLanding } from './screens/landing.js';
 import { createWorld } from './screens/world.js';
 import { renderMessages } from './screens/messages.js';
 import { locationPopup } from './lib/popup.js';
+import { distM } from './lib/geo.js';
 import { initAvatars } from './lib/avatar.js';
 import { headline, isLive } from './lib/alerts.js';
 
 /* Map: MapLibre GL + OpenFreeMap (OpenStreetMap data). No API key or billing needed. */
 const MAP_STYLE = import.meta.env.VITE_MAP_STYLE || 'https://tiles.openfreemap.org/styles/liberty';
 
-const S = { token: null, me: null, friends: [], incoming: [], outgoing: [], view: 'world', chat: null, last: 0, watch: null, mePos: null, lastPost: 0, timers: [], fi: null, onFriends: null, onMe: null, shareBox: null, alerts: [], seen: new Set(), polled: false, alertsOn: false, ai: null, pos: null, onAlerts: null };
+const S = { token: null, me: null, friends: [], incoming: [], outgoing: [], view: 'world', chat: null, last: 0, sharing: false, track: null, mePos: null, lastPost: 0, timers: [], fi: null, onFriends: null, onMe: null, shareBox: null, alerts: [], seen: new Set(), polled: false, alertsOn: false, ai: null, pos: null, onAlerts: null };
 try { S.token = localStorage.getItem('safecali_token'); } catch {}
 const every = (f, ms) => S.timers.push(setInterval(f, ms));
 const clearTimers = () => { S.timers.forEach(clearInterval); S.timers = []; };
@@ -94,7 +95,7 @@ function showWorld(openDock = null) {
 }
 
 function logout() {
-  leaveWorld(); stopShare(true); clearTimers(); clearInterval(S.fi); clearInterval(S.ai); S.alertsOn = false; S.alerts = []; S.polled = false; S.seen = new Set();
+  leaveWorld(); stopShare(true); stopTrack(); clearTimers(); clearInterval(S.fi); clearInterval(S.ai); S.alertsOn = false; S.alerts = []; S.polled = false; S.seen = new Set();
   try { localStorage.removeItem('safecali_token'); } catch {}
   S.token = null; S.me = null; S.chat = null; S.friends = []; S.incoming = []; S.outgoing = []; S.view = 'world';
   renderAuth();
@@ -143,40 +144,80 @@ const ring = (p, km = 5, n = 64) => {
   return { type: 'Feature', geometry: { type: 'Polygon', coordinates: [c] } };
 };
 
+/* ---------- location ----------
+   Phones usually return a coarse Wi-Fi/cell fix first and refine it to GPS a few seconds later. One long-lived watch keeps S.pos on the
+   best recent fix (with its accuracy in metres) instead of trusting the first reading, and a much worse fix right after a good one is
+   treated as noise, not as the person moving. */
+const GOOD_ACC = 25; // metres: good enough to stop waiting
+const toPos = g => ({ lat: g.coords.latitude, lng: g.coords.longitude, acc: g.coords.accuracy, t: Date.now() });
+function takeFix(p) {
+  const c = S.pos;
+  if (c && Date.now() - c.t < 20000 && p.acc > c.acc * 2 && p.acc > 50 && distM(c, p) < c.acc + p.acc) return false;
+  S.pos = p; return true;
+}
+let lastMe = 0;
+function startTrack() {
+  if (S.track != null || !navigator.geolocation || !window.isSecureContext) return;
+  S.track = navigator.geolocation.watchPosition(g => {
+    if (!takeFix(toPos(g))) return;
+    if (S.sharing) {
+      S.mePos = { ...S.pos };
+      if (Date.now() - S.lastPost > 15000) { S.lastPost = Date.now(); api('location', 'POST', { lat: S.pos.lat, lng: S.pos.lng }).catch(() => {}); }
+    }
+    if (S.onMe && Date.now() - lastMe > 2500) { lastMe = Date.now(); S.onMe(); }
+  }, e => {
+    if (e.code !== 1) return; // timeouts and "unavailable" are temporary: the watch keeps going
+    stopTrack();
+    if (S.sharing) { stopShare(true); locationPopup('denied', startShare); }
+  }, { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
+}
+function stopTrack() { if (S.track != null) { navigator.geolocation.clearWatch(S.track); S.track = null; } }
+
 function startShare() {
   if (!navigator.geolocation || !window.isSecureContext) { locationPopup(window.isSecureContext ? 'unsupported' : 'insecure'); if (S.shareBox) S.shareBox.checked = false; return; }
-  if (S.watch != null) return;
-  S.lastPost = 0;
-  S.watch = navigator.geolocation.watchPosition(p => {
-    S.mePos = { lat: p.coords.latitude, lng: p.coords.longitude };
-    if (Date.now() - S.lastPost > 15000) { S.lastPost = Date.now(); api('location', 'POST', S.mePos).catch(() => {}); }
-    if (S.onMe) S.onMe();
-  }, e => { if (e.code === 1) { stopShare(true); locationPopup('denied', startShare); } }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 30000 });
+  if (S.sharing) return;
+  S.sharing = true; S.lastPost = 0;
+  if (S.pos) { S.mePos = { ...S.pos }; S.lastPost = Date.now(); api('location', 'POST', { lat: S.pos.lat, lng: S.pos.lng }).catch(() => {}); }
+  startTrack();
+  if (S.onMe) S.onMe();
 }
 function stopShare(server) {
-  if (S.watch != null) { navigator.geolocation.clearWatch(S.watch); S.watch = null; }
+  S.sharing = false;
   S.mePos = null; if (S.shareBox) S.shareBox.checked = false;
   if (server && S.token) api('location/off', 'POST', {}).catch(() => {});
   if (S.onMe) S.onMe();
 }
 
-/* emergency */
-const getPos = () => new Promise(res => {
-  const p = S.mePos || (S.pos && Date.now() - S.pos.t < 3e5 ? S.pos : null);
-  if (p) return res(p);
-  if (S.locP) { const lp = S.locP; S.locP = null; return lp.then(r => res(r.pos || null)); }
-  if (!navigator.geolocation) return res(null);
-  navigator.geolocation.getCurrentPosition(g => { S.pos = { lat: g.coords.latitude, lng: g.coords.longitude, t: Date.now() }; res(S.pos); }, () => res(null), { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
-});
+/* Called straight from a tap so the browser shows its location permission prompt.
+   Waits (up to 15 s) for a fix that is accurate to GOOD_ACC metres, and settles for the best one it saw. One request at a time. */
+let locBusy = null;
+const requestLocation = () => {
+  if (!navigator.geolocation) return Promise.resolve({ err: 'unsupported' });
+  if (!window.isSecureContext) return Promise.resolve({ err: 'insecure' });
+  if (locBusy) return locBusy;
+  return locBusy = new Promise(res => {
+    let best = null, done = false, id = null, tm = null;
+    const finish = r => {
+      if (done) return; done = true; clearTimeout(tm);
+      if (id != null) navigator.geolocation.clearWatch(id);
+      locBusy = null;
+      if (r.pos) { takeFix(r.pos); r.pos = S.pos; startTrack(); }
+      res(r);
+    };
+    tm = setTimeout(() => finish(best ? { pos: best } : { err: 'timeout' }), 15000);
+    id = navigator.geolocation.watchPosition(
+      g => { const p = toPos(g); if (!best || p.acc <= best.acc) best = p; if (p.acc <= GOOD_ACC) finish({ pos: best }); },
+      e => finish(best ? { pos: best } : { err: e.code === 1 ? 'denied' : e.code === 3 ? 'timeout' : 'unavailable' }),
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
+  });
+};
 
-/* Called straight from a tap so the browser shows its location permission prompt. Always asks for a fresh fix. */
-const requestLocation = () => new Promise(res => {
-  if (!navigator.geolocation) return res({ err: 'unsupported' });
-  if (!window.isSecureContext) return res({ err: 'insecure' });
-  navigator.geolocation.getCurrentPosition(
-    g => { S.pos = { lat: g.coords.latitude, lng: g.coords.longitude, t: Date.now() }; res({ pos: S.pos }); },
-    e => res({ err: e.code === 1 ? 'denied' : e.code === 3 ? 'timeout' : 'unavailable' }),
-    { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
+/* emergency and alerts: use the live fix if there is one, otherwise ask for a fresh one */
+const getPos = () => new Promise(res => {
+  const p = S.mePos || S.pos;
+  if (p && Date.now() - p.t < (S.track != null ? 6e4 : 3e4)) return res(p);
+  if (S.locP) { const lp = S.locP; S.locP = null; return lp.then(r => res(r.pos || null)); }
+  requestLocation().then(r => res(r.pos || (S.pos && Date.now() - S.pos.t < 3e5 ? S.pos : null)));
 });
 
 async function pollAlerts() {

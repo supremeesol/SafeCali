@@ -43,7 +43,7 @@ export function renderMessages(ctx, tab = 'chats') {
   const search = el('input', { type: 'search', placeholder: 'Find a username', maxlength: 20, autocapitalize: 'none', autocomplete: 'off', 'aria-label': 'Find a username' });
   const found = el('div'), reqs = el('div'), friends = el('div');
   const share = el('input', { type: 'checkbox', class: 'tgl', role: 'switch', 'aria-label': 'Share my live location', onchange: e => { e.target.checked ? startShare() : stopShare(true); } });
-  share.checked = S.watch != null; S.shareBox = share;
+  share.checked = S.sharing; S.shareBox = share;
   const people = el('div', { class: 'ms-scroll' },
     el('div', { class: 'ms-search' }, search), found,
     el('label', { class: 'ms-share' }, el('span', {}, el('b', {}, 'Share my live location'), el('small', {}, 'Only your friends can see it.')), share),

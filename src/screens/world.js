@@ -5,7 +5,7 @@ import { toJpeg, alertPhotos } from '../lib/photos.js';
 import { slideButton } from '../lib/slide.js';
 import { locationPopup } from '../lib/popup.js';
 import { avatarEl, squareJpeg } from '../lib/avatar.js';
-import { geocode } from '../lib/geo.js';
+import { geocode, distM } from '../lib/geo.js';
 import { emergencyNumbers, EMERGENCY_NUMBERS } from '../lib/emergency.js';
 import { KINDS, STATUS, RADIUS_KM, CONFIRM_AT, kindName, kindIcon, headline, reported, isLive, sourceLine, pinLine, shareUrl } from '../lib/alerts.js';
 import { guideNode } from '../lib/guidance.js';
@@ -56,7 +56,7 @@ export function createWorld(ctx) {
       <button type="button" class="cell wd-wx" data-wx aria-haspopup="dialog" aria-expanded="false" aria-label="Weather this week"><span class="wd-wxi" data-wx-i>${svg('cloudsun', 20)}</span><span class="wd-wxt"><b data-wx-t>--\u00B0</b><small data-wx-d>Weather</small></span></button>
       <div class="cell wd-live"><span class="k">Friends</span><b data-live>None live</b></div>
       <div class="cell wd-safety" data-status><span class="k">Status</span><b><i class="d"></i><span data-safe>No active alerts nearby</span></b></div>
-      <button class="wd-me" type="button" data-me aria-haspopup="true" aria-expanded="false" aria-label="Account menu"></button>
+      <button class="wd-me" type="button" data-me aria-haspopup="true" aria-expanded="false" aria-label="Account menu" title="Menu: settings and log out"></button>
     </header>
     <div class="wd-notices" data-notices>
       <div class="wd-rain" data-rain hidden></div>
@@ -77,7 +77,8 @@ export function createWorld(ctx) {
     <section class="wd-menu wd-wxp" data-wxp hidden role="dialog" aria-label="Weather this week"></section>`;
   const q = s => node.querySelector(s);
   const mapIn = q('.wd-mapin'), panel = q('[data-panel]'), banner = q('[data-banner]'), notices = q('[data-notices]'), rainEl = q('[data-rain]'), incoming = q('[data-incoming]'), mineCard = q('[data-mine]'), menu = q('[data-menu]'), meBtn = q('[data-me]');
-  const drawMeBtn = () => meBtn.replaceChildren(avatarEl(S.me));
+  const CHEV = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  const drawMeBtn = () => meBtn.replaceChildren(avatarEl(S.me), html('i', 'wd-me-c', CHEV));
   drawMeBtn();
 
   /* ---------- map ---------- */
@@ -186,13 +187,15 @@ export function createWorld(ctx) {
   }
 
   /* ---------- HUD ---------- */
+  let chipAt = null, chipName = '';
   async function updateChip(failed) {
     const p = meNow(), v = q('[data-chip-v]');
     if (!p) { v.textContent = failed ? 'Enable location' : 'Locating\u2026'; return; }
-    v.textContent = `${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}`;
+    if (chipAt && chipName && distM(chipAt, p) < 25) { v.textContent = chipName; return; } // barely moved: keep the address, skip a lookup
+    if (!chipName || distM(chipAt || p, p) >= 150) v.textContent = `${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}`;
     const g = await geocode(p); if (destroyed || !g) return;
     const nm = g.street ? `${g.street}, ${g.area || g.city || 'Calabar'}` : g.area ? `${g.area}, ${g.city || 'Calabar'}` : g.city;
-    if (nm) v.textContent = nm;
+    if (nm) { v.textContent = chipName = nm; chipAt = p; }
   }
 
   /* weather: Open-Meteo, no key needed */
@@ -452,15 +455,16 @@ export function createWorld(ctx) {
   /* ---------- raise a signal ---------- */
   function afterLocChange() { drawZone(); updateLocRow(); syncSend(); }
 
-  let locEl = null, holdEl = null, errEl = null, hold = null;
+  let locEl = null, holdEl = null, errEl = null, hold = null, rowAt = null, rowText = '';
   async function updateLocRow() {
     if (!locEl || !locEl.isConnected) return;
     const p = alertLoc(), txt = locEl.querySelector('span:not(.wd-ic)'), clr = locEl.querySelector('button');
     clr.hidden = !st.pin;
     if (!p) { txt.textContent = 'Location is off. Turn it on to send a signal.'; return; }
+    if (rowAt && rowText && distM(rowAt, p) < 25) { txt.textContent = rowText; return; } // barely moved: reuse the address
     txt.textContent = st.pin ? 'Dropped pin' : 'Your location';
     const g = await geocode(p); if (!txt.isConnected || alertLoc() !== p) return;
-    const l = place(g); if (l) txt.textContent = l;
+    const l = place(g); if (l) { txt.textContent = rowText = l; rowAt = p; }
   }
   function syncSend() {
     if (!holdEl || !holdEl.isConnected) return;
@@ -618,10 +622,10 @@ export function createWorld(ctx) {
     node.append(page); back.focus();
   }
   function drawMenu() {
-    const share = el('input', { type: 'checkbox', class: 'tgl', role: 'switch', checked: S.watch != null, onchange: e => { e.target.checked ? ctx.startShare() : ctx.stopShare(true); } });
+    const share = el('input', { type: 'checkbox', class: 'tgl', role: 'switch', checked: S.sharing, onchange: e => { e.target.checked ? ctx.startShare() : ctx.stopShare(true); } });
     S.shareBox = share;
     const al = el('input', { type: 'checkbox', class: 'tgl', role: 'switch', checked: !!S.alertsOn, onchange: e => { e.target.checked ? ctx.startAlerts(true) : ctx.stopAlerts(); onAlerts(); } });
-    menu.replaceChildren(
+    menu.replaceChildren(el('div', { class: 'wd-mbody' },
       el('div', { class: 'wd-mh wd-prof' }, avatarEl(S.me, 'big'),
         el('span', { class: 'wd-pw' }, el('span', { class: 'k' }, 'Signed in as'), el('b', {}, '@' + S.me.username),
           el('span', { class: 'wd-pa' },
@@ -629,14 +633,30 @@ export function createWorld(ctx) {
             S.me.avatar_id ? el('button', { type: 'button', class: 'link', onclick: () => setPhoto(null) }, 'Remove') : null))),
       el('label', { class: 'wd-sw' }, el('span', {}, 'Share my location with friends', el('small', { class: 'wd-sw-n' }, 'Off until you turn it on. Only friends can see it.')), share),
       el('label', { class: 'wd-sw' }, el('span', {}, 'Show emergency alerts'), al),
-      themeToggle(),
+      themeToggle()),
+    el('div', { class: 'wd-mfoot' },
       el('button', { class: 'wd-contacts', type: 'button', onclick: openContacts }, html('span', 'wd-contacts-i', svg('phone', 18, 2)), 'Emergency contacts'),
-      el('button', { class: 'wd-lo', type: 'button', onclick: ctx.logout }, 'Log out'));
+      el('button', { class: 'wd-lo', type: 'button', onclick: ctx.logout }, 'Log out')));
   }
+  /* Never taller than the space under the button, so Log out is always on screen; the settings above it scroll if needed. */
+  const fitMenu = () => { if (menu.hidden) return; menu.style.maxHeight = ''; menu.style.maxHeight = Math.max(220, innerHeight - menu.getBoundingClientRect().top - 12) + 'px'; };
   function toggleMenu(force) {
     const open = force != null ? force : menu.hidden;
-    if (open) drawMenu();
+    if (open) { drawMenu(); hideHint(); }
     menu.hidden = !open; meBtn.setAttribute('aria-expanded', open);
+    if (open) fitMenu();
+  }
+  addEventListener('resize', fitMenu);
+
+  /* One-time tip pointing at the profile button, because most people do not know it opens the menu. */
+  let hintEl = null, hintT = null;
+  function hideHint() { clearTimeout(hintT); if (hintEl) { hintEl.remove(); hintEl = null; } try { localStorage.setItem('safecali_menu_hint', '1'); } catch {} }
+  function showHint() {
+    try { if (localStorage.getItem('safecali_menu_hint')) return; } catch {}
+    const r = meBtn.getBoundingClientRect(); if (!r.width) return;
+    hintEl = el('button', { class: 'wd-hint', type: 'button', onclick: () => toggleMenu(true) }, el('b', {}, 'Your menu'), el('span', {}, 'Tap your photo for settings, theme and Log out.'));
+    hintEl.style.top = (r.bottom + 12) + 'px'; hintEl.style.right = Math.max(8, innerWidth - r.right) + 'px';
+    node.append(hintEl); hintT = setTimeout(hideHint, 9000);
   }
 
   function handleDock(k) {
@@ -693,9 +713,10 @@ export function createWorld(ctx) {
         if (map && !userMoved) map.jumpTo({ center: ll(p), zoom: 14 });
       });
       updateChip(); loadWeather(); wxTimer = setInterval(loadWeather, 6e5);
+      setTimeout(() => { if (!destroyed) showHint(); }, 1500);
     },
     destroy() {
-      destroyed = true; clearInterval(wxTimer); document.removeEventListener('keydown', onKey);
+      destroyed = true; clearInterval(wxTimer); clearTimeout(hintT); removeEventListener('resize', fitMenu); document.removeEventListener('keydown', onKey);
       if (S.onAlerts === onAlerts) S.onAlerts = null;
       S.onFriends = null; S.onMe = null; S.shareBox = null;
       if (map) { try { map.remove(); } catch {} map = null; }
