@@ -2,13 +2,20 @@
 
 **One signal. The whole city hears.**
 
+**Live demo:** [www.safecali.site](https://www.safecali.site)
+
 SafeCali is a mobile-first safety and emergency web app for Calabar, Nigeria. Anyone can raise a signal (flood, landslide, fire, accident, medical, robbery, other) with a deliberate slide-to-send gesture. People within 15 km see it on a live map, confirm or dispute it, and get clear steps to take. Alongside that, users keep a private circle of friends who can share live location and message each other with text, photos and voice notes.
 
 > SafeCali does not replace emergency services. It sits next to them: every signal screen keeps one-tap access to **112** and the local Calabar emergency numbers.
 
 ## Team
 
-Designed and built by **Obase-Ottah Onem** and **Covenant Tandu**. Claude AI was used as a development tool.
+| Name | Role |
+|---|---|
+| **Obase-Ottah Onem** | Designer and developer |
+| **Covenant Tandu** | Designer and developer |
+
+Claude AI was used as a development tool (see below).
 
 ### AI tools used
 
@@ -89,7 +96,7 @@ When a flood, fire or landslide hits, the people closest to it need to know firs
 
 | Layer | Choice |
 |---|---|
-| Frontend | Vite, vanilla JavaScript modules, hand-written CSS (`src/styles.css`) |
+| Frontend | Vite, vanilla JavaScript modules, hand-written CSS (`src/styles/`, one file per area plus `theme.css` for light/dark) |
 | Map | `maplibre-gl` + OpenFreeMap |
 | API | One serverless handler, `api/[...path].js` |
 | Database | Neon Postgres via `@neondatabase/serverless` (tables are created on first request) |
@@ -156,11 +163,12 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
 
 ```
 api/[...path].js      All API routes + schema setup
+api/_mail.js          Welcome and password reset emails (Resend)
 src/main.js           App state, auth, polling, location sharing
-src/screens.js        Landing, auth, map and messages screens
-src/lib/              slide button, voice notes, geo, emergency numbers, photos, avatars, icons
-src/styles.css        All styling, including light mode
-public/               icons, logo, fallback map
+src/screens/          landing.js, auth.js, world.js (map + signals), messages.js
+src/lib/              slide button, voice notes, geo, alerts, guidance, emergency numbers, photos, avatars, icons
+src/styles/           tokens, base, per-screen CSS, theme.css (light / dark)
+public/               icons, fallback map, moderator.html
 scripts/              dev server, env check
 ```
 
